@@ -273,10 +273,10 @@ function render() {
 
         <div class="card">
           <h2>Track Service Ticket</h2>
-          <p class="muted">Requires Ticket Reference ID + 6-digit PIN (or last 4 digits of mobile).</p>
+          <p class="muted">Enter the Ticket Reference ID and six-digit verification PIN provided when the service was booked.</p>
           <form id="trackForm">
             <div class="form-group"><label>Ticket Reference ID</label><input id="trkRef" placeholder="CTG-SRV-2026-00001" required /></div>
-            <div class="form-group"><label>Verification PIN / Last 4 Mobile Digits</label><input id="trkCode" required /></div>
+            <div class="form-group"><label>Six-digit verification PIN</label><input id="trkCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required /></div>
             <button class="btn-primary" type="submit">Check Ticket Status</button>
           </form>
           <div id="trkResult" style="margin-top:12px"></div>
