@@ -123,16 +123,6 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            // Locally bundled CYBERTECH visual banner (works offline)
-            item {
-                Image(
-                    painter = painterResource(R.drawable.smart_tech_showcase),
-                    contentDescription = "CYBERTECH GOKAK smart technology showcase",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(20.dp))
-                )
-            }
-
             // 1. Main Hero Banner with Custom Circuit Canvas Art
             item {
                 HeroBannerCard(
@@ -205,7 +195,6 @@ fun HomeScreen(
                             accentColor = CyberBluePrimary,
                             badge = null,
                             testTag = "home_card_buy_pc",
-                            imageRes = R.drawable.desktop_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_PRODUCTS) }
                         )
@@ -216,7 +205,6 @@ fun HomeScreen(
                             accentColor = Color(0xFF0284C7),
                             badge = null,
                             testTag = "home_card_buy_laptop",
-                            imageRes = R.drawable.neon_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_LAPTOPS) }
                         )
@@ -229,7 +217,6 @@ fun HomeScreen(
                             accentColor = CyberAmber,
                             badge = null,
                             testTag = "home_card_cctv",
-                            imageRes = R.drawable.smart_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_CCTV) }
                         )
@@ -240,7 +227,6 @@ fun HomeScreen(
                             accentColor = CyberEmerald,
                             badge = strings.cardServicePriorityBadge,
                             testTag = "home_card_service",
-                            imageRes = R.drawable.smart_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_SERVICES) }
                         )
@@ -253,7 +239,6 @@ fun HomeScreen(
                             accentColor = CyberViolet,
                             badge = null,
                             testTag = "home_card_mobile_app",
-                            imageRes = R.drawable.neon_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_APP_DEV) }
                         )
@@ -264,7 +249,6 @@ fun HomeScreen(
                             accentColor = Color(0xFF0F766E),
                             badge = null,
                             testTag = "home_card_website",
-                            imageRes = R.drawable.neon_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_WEB_DEV) }
                         )
@@ -688,7 +672,6 @@ private fun HomeActionCard(
     badge: String?,
     testTag: String,
     modifier: Modifier = Modifier,
-    imageRes: Int,
     onClick: () -> Unit
 ) {
     Card(
@@ -702,12 +685,6 @@ private fun HomeActionCard(
             modifier = Modifier.padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Image(
-                painter = painterResource(imageRes),
-                contentDescription = title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(156.dp).clip(RoundedCornerShape(12.dp))
-            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
