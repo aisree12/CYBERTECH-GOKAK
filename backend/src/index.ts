@@ -564,6 +564,21 @@ export default {
           })), 200, origin);
         }
 
+        if (path.startsWith('/api/admin/enquiries/') && request.method === 'PATCH') {
+          const ref = decodeURIComponent(path.slice('/api/admin/enquiries/'.length)).toUpperCase();
+          const body = await request.json<any>();
+          const status = String(body.status || '').trim().toUpperCase();
+          if (!['NEW', 'CONTACTED', 'IN_PROGRESS', 'QUOTED', 'CLOSED'].includes(status)) {
+            return jsonResponse({ error: 'Choose a valid enquiry follow-up status.' }, 400, origin);
+          }
+          const result = await env.DB.prepare(
+            "UPDATE enquiries SET status = ?, updated_at = datetime('now') WHERE UPPER(reference_id) = ?"
+          ).bind(status, ref).run();
+          if (!result.meta.changes) return jsonResponse({ error: 'Enquiry not found.' }, 404, origin);
+          await logAudit(env.DB, admin.username, 'UPDATE_ENQUIRY_STATUS', ref, { status });
+          return jsonResponse({ ok: true, referenceId: ref, status }, 200, origin);
+        }
+
         if (path === '/api/admin/tickets' && request.method === 'GET') {
           const rows = await env.DB.prepare(
             `SELECT t.*, c.name AS customer_name, c.mobile_number, c.village
