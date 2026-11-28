@@ -49,6 +49,7 @@ import com.example.localization.AppLanguage
 import com.example.localization.ExperienceMode
 import com.example.localization.LocalizedStrings
 import com.example.ui.components.AdaptivePageContainer
+import com.example.ui.components.CommonsCategoryImage
 import com.example.ui.components.HonestQuoteBadge
 import com.example.ui.navigation.CybertechRoutes
 
@@ -218,10 +219,17 @@ private fun ProductCard(
                 )
             }
 
+            CommonsCategoryImage(query = "${item.brand} ${item.model} ${item.category.labelEn} computer product")
             Text(
                 text = if (language == AppLanguage.KANNADA) item.nameKn else item.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = "Representative product image — exact model and appearance may differ. Confirm before purchase.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
