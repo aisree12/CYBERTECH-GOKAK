@@ -437,7 +437,7 @@ export default {
           return jsonResponse({ ok: true }, 200, origin);
         }
         const technicianRoute = path === '/api/admin/tickets' || path.startsWith('/api/admin/tickets/');
-        const salesRoute = path === '/api/admin/products' || path.startsWith('/api/admin/products/') || path === '/api/admin/enquiries';
+        const salesRoute = path === '/api/admin/products' || path.startsWith('/api/admin/products/') || path === '/api/admin/enquiries' || path.startsWith('/api/admin/enquiries/');
         if (admin.role !== 'OWNER' &&
           ((path === '/api/admin/settings' || path === '/api/admin/tech-updates' || path.startsWith('/api/admin/tech-updates/')) ||
            (admin.role === 'TECHNICIAN' && !technicianRoute && path !== '/api/admin/analytics') ||
