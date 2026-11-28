@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -68,6 +71,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.model.BusinessContactConfig
 import com.example.data.model.ProductItem
 import com.example.data.model.TechUpdateItem
@@ -117,6 +121,16 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+            // Locally bundled CYBERTECH visual banner (works offline)
+            item {
+                Image(
+                    painter = painterResource(R.drawable.smart_tech_showcase),
+                    contentDescription = "CYBERTECH GOKAK smart technology showcase",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(20.dp))
+                )
+            }
+
             // 1. Main Hero Banner with Custom Circuit Canvas Art
             item {
                 HeroBannerCard(
@@ -189,7 +203,7 @@ fun HomeScreen(
                             accentColor = CyberBluePrimary,
                             badge = null,
                             testTag = "home_card_buy_pc",
-                            imageQuery = "desktop computer PC tower gaming computer hardware",
+                            imageRes = R.drawable.desktop_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_PRODUCTS) }
                         )
@@ -200,7 +214,7 @@ fun HomeScreen(
                             accentColor = Color(0xFF0284C7),
                             badge = null,
                             testTag = "home_card_buy_laptop",
-                            imageQuery = "laptop notebook computer",
+                            imageRes = R.drawable.neon_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_LAPTOPS) }
                         )
@@ -213,7 +227,7 @@ fun HomeScreen(
                             accentColor = CyberAmber,
                             badge = null,
                             testTag = "home_card_cctv",
-                            imageQuery = "CCTV security surveillance camera",
+                            imageRes = R.drawable.smart_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_CCTV) }
                         )
@@ -224,7 +238,7 @@ fun HomeScreen(
                             accentColor = CyberEmerald,
                             badge = strings.cardServicePriorityBadge,
                             testTag = "home_card_service",
-                            imageQuery = "computer repair technician electronics repair",
+                            imageRes = R.drawable.smart_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_SERVICES) }
                         )
@@ -237,7 +251,7 @@ fun HomeScreen(
                             accentColor = CyberViolet,
                             badge = null,
                             testTag = "home_card_mobile_app",
-                            imageQuery = "mobile app smartphone development",
+                            imageRes = R.drawable.neon_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_APP_DEV) }
                         )
@@ -248,7 +262,7 @@ fun HomeScreen(
                             accentColor = Color(0xFF0F766E),
                             badge = null,
                             testTag = "home_card_website",
-                            imageQuery = "web design website development computer screen",
+                            imageRes = R.drawable.neon_tech_showcase,
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_WEB_DEV) }
                         )
@@ -672,7 +686,7 @@ private fun HomeActionCard(
     badge: String?,
     testTag: String,
     modifier: Modifier = Modifier,
-    imageQuery: String,
+    imageRes: Int,
     onClick: () -> Unit
 ) {
     Card(
@@ -686,7 +700,7 @@ private fun HomeActionCard(
             modifier = Modifier.padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            CommonsCategoryImage(query = imageQuery)
+            Image(\n                painter = painterResource(imageRes),\n                contentDescription = title,\n                contentScale = ContentScale.Crop,\n                modifier = Modifier.fillMaxWidth().height(156.dp).clip(RoundedCornerShape(12.dp))\n            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
