@@ -291,7 +291,14 @@ fun CybertechAppRoot(viewModel: CybertechViewModel) {
                                     ContactActions.launchWhatsApp(context, contactConfig, msg, ::showContactNotConfigured)
                                 },
                                 onNavigate = ::navigateTo,
-                                onEnquireProduct = { quickEnquireProduct = it }
+                                onEnquireProduct = { quickEnquireProduct = it },
+                                onShareApp = {
+                                    ContactActions.shareText(
+                                        context,
+                                        "CYBERTECH – GOKAK",
+                                        "Explore CYBERTECH – GOKAK: Computers, laptops, PC building, CCTV, repairs, websites and mobile apps. Visit https://cybertech-gokak.pages.dev"
+                                    )
+                                }
                             )
                         }
 
