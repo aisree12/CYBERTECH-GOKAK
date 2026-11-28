@@ -434,6 +434,100 @@ export default {
           );
         }
 
+        if (path === '/api/admin/settings' && request.method === 'GET') {
+          const rows = await env.DB.prepare('SELECT setting_key, setting_value FROM app_settings').all<{ setting_key: string; setting_value: string }>();
+          const values: Record<string, string> = {};
+          for (const row of rows.results || []) values[row.setting_key] = row.setting_value;
+          return jsonResponse({
+            businessName: values.business_name || 'CYBERTECH – GOKAK',
+            phoneNumber: values.phone_number || '',
+            whatsappNumber: values.whatsapp_number || '',
+            email: values.email || '',
+            addressEn: values.address_en || '',
+            addressKn: values.address_kn || '',
+            workingHours: values.working_hours || '',
+          }, 200, origin);
+        }
+
+        if (path === '/api/admin/products' && request.method === 'GET') {
+          const rows = await env.DB.prepare(
+            'SELECT * FROM products WHERE is_archived = 0 ORDER BY updated_at DESC LIMIT 200'
+          ).all<any>();
+          return jsonResponse((rows.results || []).map((p) => ({
+            id: p.id, name: p.name, nameKn: p.name_kn, brand: p.brand, model: p.model,
+            categoryId: p.category_id, simpleSummaryEn: p.simple_summary_en,
+            simpleSummaryKn: p.simple_summary_kn, specs: JSON.parse(p.specs_json || '{}'),
+            priceInr: p.price_inr, discountPriceInr: p.discount_price_inr,
+            isEstimate: Boolean(p.is_estimate), availabilityStatus: p.availability_status,
+            warrantyInfo: p.warranty_info, isFeatured: Boolean(p.is_featured),
+          })), 200, origin);
+        }
+
+        if (path === '/api/admin/products' && request.method === 'POST') {
+          const p = await request.json<any>();
+          const name = String(p.name || '').trim();
+          if (!name) return jsonResponse({ error: 'Product name is required.' }, 400, origin);
+          await env.DB.prepare(
+            \`INSERT OR REPLACE INTO products
+             (id, category_id, name, name_kn, brand, model, simple_summary_en, simple_summary_kn, specs_json, price_inr, discount_price_inr, is_estimate, availability_status, warranty_info, is_featured, is_approved, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, datetime('now'))\`
+          ).bind(
+            p.id || crypto.randomUUID(), p.categoryId || 'accessories', name,
+            String(p.nameKn || name), String(p.brand || 'CYBERTECH'), String(p.model || 'To be confirmed'),
+            String(p.simpleSummaryEn || 'Contact CYBERTECH for details'),
+            String(p.simpleSummaryKn || p.simpleSummaryEn || 'ವಿವರಗಳಿಗಾಗಿ ಸಂಪರ್ಕಿಸಿ'),
+            JSON.stringify(p.specs || {}), p.priceInr === '' || p.priceInr == null ? null : Number(p.priceInr),
+            p.discountPriceInr === '' || p.discountPriceInr == null ? null : Number(p.discountPriceInr),
+            p.isEstimate ? 1 : 0, String(p.availabilityStatus || 'Confirm with CYBERTECH'),
+            String(p.warrantyInfo || 'Confirmed on quotation'), p.isFeatured ? 1 : 0
+          ).run();
+          await logAudit(env.DB, admin.username, 'UPSERT_PRODUCT', String(p.id || name));
+          return jsonResponse({ ok: true }, 200, origin);
+        }
+
+        if (path.startsWith('/api/admin/products/') && request.method === 'DELETE') {
+          const id = decodeURIComponent(path.slice('/api/admin/products/'.length));
+          const result = await env.DB.prepare(
+            "UPDATE products SET is_archived = 1, updated_at = datetime('now') WHERE id = ? AND is_archived = 0"
+          ).bind(id).run();
+          if (!result.meta.changes) return jsonResponse({ error: 'Product not found.' }, 404, origin);
+          await logAudit(env.DB, admin.username, 'ARCHIVE_PRODUCT', id);
+          return jsonResponse({ ok: true }, 200, origin);
+        }
+
+        if (path === '/api/admin/enquiries' && request.method === 'GET') {
+          const rows = await env.DB.prepare(
+            \`SELECT e.id, e.reference_id, e.enquiry_type, e.title, e.details_json, e.status,
+                    e.source_platform, e.created_at, e.updated_at,
+                    c.name AS customer_name, c.mobile_number, c.village
+             FROM enquiries e JOIN customers c ON c.id = e.customer_id
+             ORDER BY e.created_at DESC LIMIT 200\`
+          ).all<any>();
+          return jsonResponse((rows.results || []).map((e) => ({
+            id: e.id, referenceId: e.reference_id, enquiryType: e.enquiry_type, title: e.title,
+            details: JSON.parse(e.details_json || '{}'), status: e.status, sourcePlatform: e.source_platform,
+            createdAt: e.created_at, updatedAt: e.updated_at, customerName: e.customer_name,
+            mobileNumber: e.mobile_number, village: e.village,
+          })), 200, origin);
+        }
+
+        if (path === '/api/admin/tickets' && request.method === 'GET') {
+          const rows = await env.DB.prepare(
+            \`SELECT t.*, c.name AS customer_name, c.mobile_number, c.village
+             FROM service_tickets t JOIN customers c ON c.id = t.customer_id
+             ORDER BY t.created_at DESC LIMIT 200\`
+          ).all<any>();
+          return jsonResponse((rows.results || []).map((t) => ({
+            referenceId: t.reference_id, customerName: t.customer_name, mobileNumber: t.mobile_number,
+            village: t.village, deviceType: t.device_type, problemTitle: t.problem_title,
+            brandModel: t.brand_model, urgency: t.urgency, servicePreference: t.service_preference,
+            statusCode: t.status_code, diagnosisNotes: t.diagnosis_notes,
+            quotationAmountInr: t.quotation_amount_inr, customerApproved: Boolean(t.customer_approved),
+            completedWorkNotes: t.completed_work_notes, warrantyNotes: t.warranty_notes,
+            createdAt: t.created_at, updatedAt: t.updated_at,
+          })), 200, origin);
+        }
+
         if (path === '/api/admin/settings' && request.method === 'POST') {
           const body = await request.json<any>();
           const pairs: Array<[string, string]> = [
