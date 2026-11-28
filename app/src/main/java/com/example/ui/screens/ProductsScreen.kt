@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,8 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.model.ProductCategory
 import com.example.data.model.ProductItem
 import com.example.localization.AppLanguage
@@ -219,7 +223,15 @@ private fun ProductCard(
                 )
             }
 
-            CommonsCategoryImage(query = "${item.brand} ${item.model} ${item.category.labelEn} computer product")
+            Image(
+                painter = painterResource(
+                    if (item.category == ProductCategory.DESKTOP) R.drawable.desktop_showcase
+                    else R.drawable.neon_tech_showcase
+                ),
+                contentDescription = "Representative product category image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp))
+            )
             Text(
                 text = if (language == AppLanguage.KANNADA) item.nameKn else item.name,
                 style = MaterialTheme.typography.titleMedium,
