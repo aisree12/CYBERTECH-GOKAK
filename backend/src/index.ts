@@ -500,24 +500,42 @@ export default {
 
         if (path === '/api/admin/products' && request.method === 'POST') {
           const p = await request.json<any>();
-          const name = String(p.name || '').trim();
+          const clean = (value: unknown, max: number, fallback = '') => String(value ?? fallback).trim().slice(0, max);
+          const name = clean(p.name, 120);
+          const categoryId = clean(p.categoryId, 40, 'accessories');
           if (!name) return jsonResponse({ error: 'Product name is required.' }, 400, origin);
+          const category = await env.DB.prepare('SELECT id FROM product_categories WHERE id = ? AND is_active = 1').bind(categoryId).first<{ id: string }>();
+          if (!category) return jsonResponse({ error: 'Choose a valid active product category.' }, 400, origin);
+          const price = p.priceInr === '' || p.priceInr == null ? null : Number(p.priceInr);
+          const discount = p.discountPriceInr === '' || p.discountPriceInr == null ? null : Number(p.discountPriceInr);
+          if ((price !== null && (!Number.isSafeInteger(price) || price < 0)) || (discount !== null && (!Number.isSafeInteger(discount) || discount < 0))) {
+            return jsonResponse({ error: 'Product prices must be non-negative whole amounts in INR.' }, 400, origin);
+          }
+          if (price !== null && discount !== null && discount > price) return jsonResponse({ error: 'Discount price cannot exceed the regular price.' }, 400, origin);
+          const specs = p.specs && typeof p.specs === 'object' && !Array.isArray(p.specs) ? JSON.stringify(p.specs) : '{}';
+          if (specs.length > 12000) return jsonResponse({ error: 'Product specifications are too long.' }, 400, origin);
+          const productId = clean(p.id, 80) || crypto.randomUUID();
           await env.DB.prepare(
-            `INSERT OR REPLACE INTO products
-             (id, category_id, name, name_kn, brand, model, simple_summary_en, simple_summary_kn, specs_json, price_inr, discount_price_inr, is_estimate, availability_status, warranty_info, is_featured, is_approved, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, datetime('now'))`
+            `INSERT INTO products
+             (id, category_id, name, name_kn, brand, model, simple_summary_en, simple_summary_kn, specs_json, price_inr, discount_price_inr, is_estimate, availability_status, warranty_info, is_featured, is_approved, is_archived, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, datetime('now'))
+             ON CONFLICT(id) DO UPDATE SET
+               category_id = excluded.category_id, name = excluded.name, name_kn = excluded.name_kn,
+               brand = excluded.brand, model = excluded.model, simple_summary_en = excluded.simple_summary_en,
+               simple_summary_kn = excluded.simple_summary_kn, specs_json = excluded.specs_json,
+               price_inr = excluded.price_inr, discount_price_inr = excluded.discount_price_inr,
+               is_estimate = excluded.is_estimate, availability_status = excluded.availability_status,
+               warranty_info = excluded.warranty_info, is_featured = excluded.is_featured,
+               is_approved = 1, is_archived = 0, updated_at = datetime('now')`
           ).bind(
-            p.id || crypto.randomUUID(), p.categoryId || 'accessories', name,
-            String(p.nameKn || name), String(p.brand || 'CYBERTECH'), String(p.model || 'To be confirmed'),
-            String(p.simpleSummaryEn || 'Contact CYBERTECH for details'),
-            String(p.simpleSummaryKn || p.simpleSummaryEn || 'ವಿವರಗಳಿಗಾಗಿ ಸಂಪರ್ಕಿಸಿ'),
-            JSON.stringify(p.specs || {}), p.priceInr === '' || p.priceInr == null ? null : Number(p.priceInr),
-            p.discountPriceInr === '' || p.discountPriceInr == null ? null : Number(p.discountPriceInr),
-            p.isEstimate ? 1 : 0, String(p.availabilityStatus || 'Confirm with CYBERTECH'),
-            String(p.warrantyInfo || 'Confirmed on quotation'), p.isFeatured ? 1 : 0
+            productId, categoryId, name, clean(p.nameKn, 120, name), clean(p.brand, 80, 'CYBERTECH'),
+            clean(p.model, 100, 'To be confirmed'), clean(p.simpleSummaryEn, 500, 'Contact CYBERTECH for details'),
+            clean(p.simpleSummaryKn, 500, p.simpleSummaryEn || 'ವಿವರಗಳಿಗಾಗಿ ಸಂಪರ್ಕಿಸಿ'), specs, price, discount,
+            p.isEstimate ? 1 : 0, clean(p.availabilityStatus, 120, 'Confirm with CYBERTECH'),
+            clean(p.warrantyInfo, 160, 'Confirmed on quotation'), p.isFeatured ? 1 : 0
           ).run();
-          await logAudit(env.DB, admin.username, 'UPSERT_PRODUCT', String(p.id || name));
-          return jsonResponse({ ok: true }, 200, origin);
+          await logAudit(env.DB, admin.username, 'UPSERT_PRODUCT', productId);
+          return jsonResponse({ ok: true, id: productId }, 200, origin);
         }
 
         if (path.startsWith('/api/admin/products/') && request.method === 'DELETE') {
