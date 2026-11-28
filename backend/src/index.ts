@@ -591,12 +591,23 @@ export default {
           const existing = await env.DB.prepare('SELECT * FROM service_tickets WHERE UPPER(reference_id) = ?').bind(ref).first<any>();
           if (!existing) return jsonResponse({ error: 'Ticket not found' }, 404, origin);
 
-          // Enforce repair approval policy: cannot move into Repair in Progress (6) if quotation > 0 and customer hasn't approved
-          const nextStatus = Number(body.statusCode || existing.status_code);
-          const quoteAmt = body.quotationAmountInr ?? existing.quotation_amount_inr;
-          if (nextStatus === 6 && quoteAmt && Number(quoteAmt) > 0 && !existing.customer_approved) {
+          const nextStatus = body.statusCode === undefined ? Number(existing.status_code) : Number(body.statusCode);
+          if (!Number.isInteger(nextStatus) || nextStatus < 1 || nextStatus > 9) {
+            return jsonResponse({ error: 'Ticket status must be a whole number from 1 to 9.' }, 400, origin);
+          }
+          const quoteInput = body.quotationAmountInr === undefined ? existing.quotation_amount_inr : body.quotationAmountInr;
+          const quoteAmt = quoteInput === '' || quoteInput === null ? null : Number(quoteInput);
+          if (quoteAmt !== null && (!Number.isSafeInteger(quoteAmt) || quoteAmt < 0)) {
+            return jsonResponse({ error: 'Quotation must be a non-negative whole amount in INR.' }, 400, origin);
+          }
+          const quoteChanged = body.quotationAmountInr !== undefined && quoteAmt !== (existing.quotation_amount_inr === null ? null : Number(existing.quotation_amount_inr));
+          if (quoteChanged && Number(existing.status_code) >= 6) {
+            return jsonResponse({ error: 'Quotation cannot be changed after repair has started. Contact the owner to review this ticket.' }, 409, origin);
+          }
+          const approvalRecorded = quoteChanged ? false : Boolean(existing.customer_approved);
+          if (nextStatus === 6 && quoteAmt !== null && quoteAmt > 0 && !approvalRecorded) {
             return jsonResponse(
-              { error: 'Repair Approval Policy: Customer approval must be recorded before starting chargeable repair.' },
+              { error: 'Repair Approval Policy: customer approval for the current quotation is required before starting chargeable repair.' },
               400,
               origin
             );
@@ -604,15 +615,18 @@ export default {
 
           await env.DB.prepare(
             `UPDATE service_tickets
-             SET status_code = ?, diagnosis_notes = ?, quotation_amount_inr = ?, completed_work_notes = ?, warranty_notes = ?, updated_at = datetime('now')
+             SET status_code = ?, diagnosis_notes = ?, quotation_amount_inr = ?,
+                 customer_approved = ?, approval_timestamp = ?, completed_work_notes = ?, warranty_notes = ?, updated_at = datetime('now')
              WHERE id = ?`
           )
             .bind(
               nextStatus,
-              String(body.diagnosisNotes ?? existing.diagnosis_notes),
-              quoteAmt ?? null,
-              String(body.completedWorkNotes ?? existing.completed_work_notes),
-              String(body.warrantyNotes ?? existing.warranty_notes),
+              String(body.diagnosisNotes ?? existing.diagnosis_notes).slice(0, 4000),
+              quoteAmt,
+              approvalRecorded ? 1 : 0,
+              quoteChanged ? null : existing.approval_timestamp,
+              String(body.completedWorkNotes ?? existing.completed_work_notes).slice(0, 4000),
+              String(body.warrantyNotes ?? existing.warranty_notes).slice(0, 2000),
               existing.id
             )
             .run();
