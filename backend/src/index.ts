@@ -53,12 +53,19 @@ function randomHex(bytes = 16): string {
 
 async function hashTicketPin(referenceId: string, pin: string): Promise<string> {
   const salt = randomHex(16);
-  const hash = await hashPasswordPbkdf2(`${referenceId}:${pin}`, salt);
-  return `pbkdf2${salt}${hash}`;
+  const hash = await hashPasswordPbkdf2(referenceId + ':' + pin, salt);
+  return 'P2:' + salt + ':' + hash;
 }
 
 async function verifyTicketPin(referenceId: string, pin: string, stored: string): Promise<boolean> {
-  if (stored.startsWith('pbkdf2
+  if (stored.startsWith('P2:')) {
+    const parts = stored.split(':');
+    if (parts.length !== 3 || !parts[1] || !parts[2]) return false;
+    return (await hashPasswordPbkdf2(referenceId + ':' + pin, parts[1])) === parts[2];
+  }
+  return (await sha256Hex(referenceId + ':' + pin)) === stored;
+}
+
 async function checkRateLimit(db: D1Database, key: string, maxRequests: number, windowSeconds: number): Promise<boolean> {
   const now = Math.floor(Date.now() / 1000);
   const existing = await db.prepare('SELECT request_count, window_start_epoch FROM rate_limits WHERE bucket_key = ?')
@@ -926,7 +933,7 @@ export default {
               ticketId,
               referenceId,
               pinHash,
-              mobile.slice(-4),
+              '',
               enquiryId,
               customerId,
               String(body.deviceType || 'Device'),
