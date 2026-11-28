@@ -1,14 +1,11 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -120,17 +117,6 @@ fun CommonsCategoryImage(
                     .height(imageHeight)
                     .clip(RoundedCornerShape(12.dp))
             )
-            if (!imageLoaded) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth().height(imageHeight),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Box(modifier = Modifier.padding(12.dp)) {
-                        Text("Loading product image…", style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-            }
             if (showCredit && imageLoaded && image.credit.isNotBlank()) {
                 Text(
                     text = "Image credit: ${image.credit}",
