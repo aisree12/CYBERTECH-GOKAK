@@ -342,7 +342,21 @@ export default {
         }
 
         if (!ticket.quotation_amount_inr || Number(ticket.quotation_amount_inr) <= 0) return jsonResponse({ error: 'There is no chargeable quotation awaiting approval.' }, 409, origin);
-        if (ticket.customer_approved) return jsonResponse({ ok: true, message: 'Quotation was already approved.', referenceId: ticket.reference_id, customerApproved: true }, 200, origin);
+        if (ticket.customer_approved) {
+          const current = await env.DB.prepare(
+            `SELECT t.*, c.name as customer_name, c.village
+             FROM service_tickets t JOIN customers c ON c.id = t.customer_id WHERE t.id = ?`
+          ).bind(ticket.id).first<any>();
+          return jsonResponse({
+            referenceId: current.reference_id, customerName: current.customer_name,
+            deviceType: current.device_type, problemTitle: current.problem_title, brandModel: current.brand_model,
+            urgency: current.urgency, servicePreference: current.service_preference, village: current.village,
+            statusCode: current.status_code, diagnosisNotes: current.diagnosis_notes,
+            quotationAmountInr: current.quotation_amount_inr, customerApproved: Boolean(current.customer_approved),
+            approvalTimestamp: current.approval_timestamp, completedWorkNotes: current.completed_work_notes,
+            warrantyNotes: current.warranty_notes, createdAt: current.created_at, updatedAt: current.updated_at,
+          }, 200, origin);
+        }
         const nowIso = new Date().toISOString();
         await env.DB.prepare(
           `UPDATE service_tickets
