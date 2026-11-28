@@ -77,6 +77,92 @@ async function submitEnquiry(payload) {
   }
 }
 
+
+async function adminApi(path, options = {}) {
+  const base = (localStorage.getItem('cybertech_api_base') || '').replace(/\/$/, '');
+  if (!base) throw new Error('Set the Cloudflare Worker API URL first.');
+  const response = await fetch(base + path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.adminToken, ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    state.adminToken = ''; sessionStorage.removeItem('cybertech_admin_token');
+    throw new Error('Your admin session expired. Please sign in again.');
+  }
+  if (!response.ok) throw new Error(data.error || data.message || 'Request failed (' + response.status + ')');
+  return data;
+}
+
+async function adminLogin(event) {
+  event.preventDefault();
+  const base = (localStorage.getItem('cybertech_api_base') || '').replace(/\/$/, '');
+  const error = document.getElementById('admLoginError');
+  if (!base) { error.textContent = 'Save your Cloudflare Worker API URL first.'; return; }
+  const button = event.submitter; if (button) button.disabled = true;
+  try {
+    const response = await fetch(base + '/api/admin/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: document.getElementById('admUser').value.trim(), password: document.getElementById('admPass').value })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.token) throw new Error(data.message || data.error || 'Login failed.');
+    state.adminToken = data.token; sessionStorage.setItem('cybertech_admin_token', data.token);
+    renderAdminDashboard();
+  } catch (err) { error.textContent = err.message; }
+  finally { if (button) button.disabled = false; }
+}
+
+async function renderAdminDashboard(section = 'overview') {
+  const mount = document.getElementById('adminMount'); if (!mount) return;
+  mount.innerHTML = '<div class="card">Loading secure dashboard…</div>';
+  try {
+    const [stats, products, enquiries, tickets, settings] = await Promise.all([
+      adminApi('/api/admin/analytics'), adminApi('/api/admin/products'),
+      adminApi('/api/admin/enquiries'), adminApi('/api/admin/tickets'), adminApi('/api/admin/settings')
+    ]);
+    state.adminData = { stats, products, enquiries, tickets, settings };
+    const nav = [['overview','Overview'],['products','Products'],['enquiries','Enquiries'],['tickets','Service Tickets'],['settings','Business Settings']];
+    mount.innerHTML = \`
+      <div class="admin-topline"><div><strong>Signed in securely</strong><span class="admin-live">● Connected</span></div><button class="btn-outline" onclick="adminLogout()">Sign out</button></div>
+      <nav class="admin-nav">\${nav.map(([id,label]) => \`<button class="admin-nav-btn \${section===id?'active':''}" onclick="renderAdminSection('\${id}')">\${label}</button>\`).join('')}</nav>
+      <div id="adminSection"></div>\`;
+    renderAdminSection(section);
+  } catch (err) {
+    mount.innerHTML = '<div class="card"><h2>Dashboard unavailable</h2><p class="admin-error">' + esc(err.message) + '</p><button class="btn-primary" onclick="renderAdminDashboard()">Retry</button><button class="btn-outline" onclick="adminLogout()">Sign out</button></div>';
+  }
+}
+
+window.renderAdminSection = (section) => {
+  const d = state.adminData || {}, host = document.getElementById('adminSection'); if (!host) return;
+  document.querySelectorAll('.admin-nav-btn').forEach((b) => b.classList.toggle('active', b.textContent.toLowerCase().replace(' ','') === section.replace(' ','') || b.getAttribute('onclick').includes("'" + section + "'")));
+  if (section === 'overview') {
+    const cards = [['New Enquiries',d.stats?.newEnquiries],['Open Service Tickets',d.stats?.openServiceTickets],['Pending Quotations',d.stats?.pendingQuotations],['Jobs In Progress',d.stats?.jobsInProgress],['Completed Jobs',d.stats?.completedJobs],['Product Enquiries',d.stats?.productEnquiries],['Digital Leads',d.stats?.digitalDevLeads]];
+    host.innerHTML = '<div class="admin-kpis">' + cards.map(([label,value]) => '<article class="admin-kpi"><span>' + esc(label) + '</span><strong>' + esc(value ?? 0) + '</strong></article>').join('') + '</div><div class="admin-two-col"><article class="card"><h3>Recent enquiries</h3>' + (d.enquiries||[]).slice(0,5).map(e=>'<p class="admin-list-row"><strong>'+esc(e.customerName)+'</strong><span>'+esc(e.title)+'</span><small>'+esc(e.referenceId)+'</small></p>').join('') + '</article><article class="card"><h3>Latest service tickets</h3>' + (d.tickets||[]).slice(0,5).map(t=>'<p class="admin-list-row"><strong>'+esc(t.referenceId)+'</strong><span>'+esc(t.problemTitle)+'</span><small>'+esc(t.customerName)+' · Stage '+esc(t.statusCode)+'/9</small></p>').join('') + '</article></div>';
+  } else if (section === 'products') {
+    host.innerHTML = '<div class="card"><div class="admin-section-head"><div><h2>Product catalogue</h2><p class="muted">Only publish prices and stock that CYBERTECH has verified.</p></div><button class="btn-primary" onclick="adminProductForm()">＋ Add product</button></div><div id="adminProductEditor"></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Availability</th><th>Action</th></tr></thead><tbody>' + (d.products||[]).map(p=>'<tr><td><strong>'+esc(p.name)+'</strong><small>'+esc(p.brand||'')+' · '+esc(p.model||'')+'</small></td><td>'+esc(p.categoryId)+'</td><td>'+(p.priceInr?'₹'+esc(p.priceInr):'On enquiry')+'</td><td>'+esc(p.availabilityStatus)+'</td><td><button class="btn-small" onclick="adminProductForm(\\''+esc(p.id)+'\\')">Edit</button> <button class="btn-small danger" onclick="adminArchiveProduct(\\''+esc(p.id)+'\\')">Archive</button></td></tr>').join('') + '</tbody></table></div></div>';
+  } else if (section === 'enquiries') {
+    host.innerHTML = '<div class="card"><h2>Customer enquiries</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Reference / Date</th><th>Customer</th><th>Request</th><th>Type / Status</th><th>Contact</th></tr></thead><tbody>' + (d.enquiries||[]).map(e=>'<tr><td><strong>'+esc(e.referenceId)+'</strong><small>'+esc(e.createdAt)+'</small></td><td>'+esc(e.customerName)+'<small>'+esc(e.village)+'</small></td><td>'+esc(e.title)+'</td><td>'+esc(e.enquiryType)+'<small>'+esc(e.status)+'</small></td><td><a href="tel:'+esc(e.mobileNumber)+'">Call '+esc(e.mobileNumber)+'</a></td></tr>').join('') + '</tbody></table></div></div>';
+  } else if (section === 'tickets') {
+    host.innerHTML = '<div class="card"><h2>Service centre operations</h2><p class="muted">A chargeable repair cannot enter stage 6 until customer approval is recorded.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Ticket / Customer</th><th>Device / Problem</th><th>Stage</th><th>Quotation</th><th>Manage</th></tr></thead><tbody>' + (d.tickets||[]).map(t=>'<tr><td><strong>'+esc(t.referenceId)+'</strong><small>'+esc(t.customerName)+' · '+esc(t.mobileNumber)+'</small></td><td>'+esc(t.deviceType)+'<small>'+esc(t.problemTitle)+'</small></td><td>'+esc(t.statusCode)+'/9 '+(t.customerApproved?'· Approved':'· Approval pending')+'</td><td>'+(t.quotationAmountInr?'₹'+esc(t.quotationAmountInr):'—')+'</td><td><button class="btn-small" onclick="adminTicketForm(\\''+esc(t.referenceId)+'\\')">Update</button></td></tr>').join('') + '</tbody></table></div><div id="adminTicketEditor"></div></div>';
+  } else if (section === 'settings') {
+    const x=d.settings||{};
+    host.innerHTML = '<form class="card admin-settings" id="adminSettingsForm"><h2>Business contact settings</h2><p class="muted">These values feed the website contact actions when public settings are synchronized.</p>'+adminField('Business name','businessName',x.businessName)+adminField('Phone number','phoneNumber',x.phoneNumber,'tel')+adminField('WhatsApp number','whatsappNumber',x.whatsappNumber,'tel')+adminField('Email','email',x.email,'email')+adminField('Address (English)','addressEn',x.addressEn)+adminField('Address (Kannada)','addressKn',x.addressKn)+adminField('Working hours','workingHours',x.workingHours)+'<button class="btn-primary" type="submit">Save business settings</button><p id="adminSettingsMessage" role="status"></p></form>';
+    document.getElementById('adminSettingsForm').onsubmit = async (e) => { e.preventDefault(); const body={}; new FormData(e.currentTarget).forEach((v,k)=>body[k]=v); try { await adminApi('/api/admin/settings',{method:'POST',body:JSON.stringify(body)}); d.settings=body; document.getElementById('adminSettingsMessage').textContent='Settings saved successfully.'; } catch(err){document.getElementById('adminSettingsMessage').textContent=err.message;} };
+  }
+};
+
+function adminField(label,name,value,type='text') { return '<div class="form-group"><label>'+esc(label)+'</label><input name="'+name+'" type="'+type+'" value="'+esc(value||'')+'"></div>'; }
+window.adminProductForm = (id='') => {
+  const p=(state.adminData.products||[]).find(x=>x.id===id)||{};
+  const host=document.getElementById('adminProductEditor'); if(!host)return;
+  host.innerHTML='<form class="admin-editor" id="adminProductForm"><h3>'+(id?'Edit product':'Add product')+'</h3><input type="hidden" name="id" value="'+esc(p.id||'')+'"><div class="admin-form-grid">'+adminField('Product name','name',p.name)+adminField('Brand','brand',p.brand)+adminField('Model','model',p.model)+adminField('Category ID','categoryId',p.categoryId||'accessories')+adminField('Price (INR)','priceInr',p.priceInr,'number')+adminField('Availability','availabilityStatus',p.availabilityStatus||'Confirm with CYBERTECH')+adminField('Warranty','warrantyInfo',p.warrantyInfo||'Confirmed on quotation')+adminField('Short description','simpleSummaryEn',p.simpleSummaryEn)+'</div><label class="admin-check"><input type="checkbox" name="isEstimate" '+(p.isEstimate?'checked':'')+'> Price is an estimate</label> <label class="admin-check"><input type="checkbox" name="isFeatured" '+(p.isFeatured?'checked':'')+'> Featured product</label><p><button class="btn-primary" type="submit">Save product</button> <button class="btn-outline" type="button" onclick="document.getElementById(\\'adminProductEditor\\').innerHTML=\\'\\'">Cancel</button></p><p id="adminProductMessage"></p></form>';
+  document.getElementById('adminProductForm').onsubmit=async(e)=>{e.preventDefault();const f=e.currentTarget,body={};new FormData(f).forEach((v,k)=>body[k]=v);body.isEstimate=f.elements.isEstimate.checked;body.isFeatured=f.elements.isFeatured.checked;body.priceInr=body.priceInr===''?null:Number(body.priceInr);try{await adminApi('/api/admin/products',{method:'POST',body:JSON.stringify(body)});await renderAdminDashboard('products');}catch(err){document.getElementById('adminProductMessage').textContent=err.message;}};
+};
+window.adminArchiveProduct=async(id)=>{if(!confirm('Archive this product from the public catalogue?'))return;try{await adminApi('/api/admin/products/'+encodeURIComponent(id),{method:'DELETE'});await renderAdminDashboard('products');}catch(err){alert(err.message);}};
+window.adminTicketForm=(ref)=>{const t=(state.adminData.tickets||[]).find(x=>x.referenceId===ref);const host=document.getElementById('adminTicketEditor');if(!t||!host)return;host.innerHTML='<form class="admin-editor" id="adminTicketForm"><h3>Update '+esc(ref)+'</h3><div class="admin-form-grid"><div class="form-group"><label>Status stage (1–9)</label><select name="statusCode">'+Array.from({length:9},(_,i)=>'<option value="'+(i+1)+'" '+(t.statusCode===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div>'+adminField('Quotation amount (INR)','quotationAmountInr',t.quotationAmountInr,'number')+adminField('Diagnosis notes','diagnosisNotes',t.diagnosisNotes)+adminField('Completed work','completedWorkNotes',t.completedWorkNotes)+adminField('Warranty notes','warrantyNotes',t.warrantyNotes)+'</div><p>Customer approval: <strong>'+(t.customerApproved?'Recorded':'Not recorded')+'</strong></p><button class="btn-primary" type="submit">Save ticket update</button><p id="adminTicketMessage"></p></form>';document.getElementById('adminTicketForm').onsubmit=async(e)=>{e.preventDefault();const body={};new FormData(e.currentTarget).forEach((v,k)=>body[k]=v);body.statusCode=Number(body.statusCode);body.quotationAmountInr=body.quotationAmountInr===''?null:Number(body.quotationAmountInr);try{await adminApi('/api/admin/tickets/'+encodeURIComponent(ref),{method:'PATCH',body:JSON.stringify(body)});await renderAdminDashboard('tickets');}catch(err){document.getElementById('adminTicketMessage').textContent=err.message;}};};
+window.adminLogout=()=>{state.adminToken='';sessionStorage.removeItem('cybertech_admin_token');render();};
+
 function render() {
   const root = document.getElementById('appRoot');
   const isKn = state.lang === 'kn';
@@ -295,41 +381,15 @@ function render() {
     `;
   } else if (state.tab === 'admin') {
     root.innerHTML = `
-      <div class="card">
-        <h2>CYBERTECH Admin Dashboard</h2>
-        <div class="form-group">
-          <label>Cloudflare Workers API Base URL</label>
-          <input id="admApiBase" value="${esc(API_BASE)}" placeholder="https://cybertech-gokak-api.your-subdomain.workers.dev" />
+      <section class="admin-shell">
+        <div class="admin-heading">
+          <div><span class="tag">SECURE CONTROL CENTRE</span><h1>CYBERTECH Admin</h1><p class="muted">Manage your store, customers and service operations.</p></div>
+          <div class="admin-api"><label for="admApiBase">Cloudflare Worker API URL</label><div class="admin-api-row"><input id="admApiBase" value="${esc(localStorage.getItem('cybertech_api_base') || '')}" placeholder="https://your-worker.workers.dev"><button class="btn-outline" onclick="saveApiBase()">Save URL</button></div></div>
         </div>
-        <button class="btn-outline" style="margin-bottom:16px" onclick="saveApiBase()">Save API Endpoint</button>
-        <form id="admLoginForm">
-          <div class="form-group"><label>Admin Username</label><input id="admUser" required /></div>
-          <div class="form-group"><label>Admin Password</label><input id="admPass" type="password" required /></div>
-          <button class="btn-primary" type="submit">Sign In to Admin API</button>
-        </form>
-        <div id="admStatus" style="margin-top:12px"></div>
-      </div>
-    `;
-    document.getElementById('admLoginForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const base = localStorage.getItem('cybertech_api_base') || '';
-      if (!base) { alert('Save your Cloudflare Workers API Base URL first.'); return; }
-      const r = await fetch(`${base}/api/admin/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: document.getElementById('admUser').value, password: document.getElementById('admPass').value })
-      });
-      const d = await r.json();
-      if (r.ok && d.token) {
-        state.adminToken = d.token;
-        sessionStorage.setItem('cybertech_admin_token', d.token);
-        const ar = await fetch(`${base}/api/admin/analytics`, { headers: { Authorization: `Bearer ${d.token}` } });
-        const stats = await ar.json();
-        document.getElementById('admStatus').innerHTML = `<div class="card"><strong>Signed in as ${esc(d.username)} (${esc(d.role)})</strong><p>Total Enquiries: ${esc(stats.newEnquiries)} • Open Tickets: ${esc(stats.openServiceTickets)} • Pending Quotes: ${esc(stats.pendingQuotations)}</p></div>`;
-      } else {
-        document.getElementById('admStatus').innerHTML = `<p style="color:#dc2626">${esc(d.message || 'Login failed')}</p>`;
-      }
-    };
+        <div id="adminMount"><div class="card"><h2>Admin sign in</h2><form id="admLoginForm"><div class="form-group"><label>Username</label><input id="admUser" autocomplete="username" required></div><div class="form-group"><label>Password</label><input id="admPass" type="password" autocomplete="current-password" required></div><button class="btn-primary" type="submit">Sign in securely</button></form><p id="admLoginError" class="admin-error" role="alert"></p></div></div>
+      </section>`;
+    document.getElementById('admLoginForm').onsubmit = adminLogin;
+    if (state.adminToken) renderAdminDashboard();
   }
 }
 
