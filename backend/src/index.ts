@@ -3,17 +3,22 @@ export interface Env {
   MEDIA_BUCKET: R2Bucket;
   ALLOWED_ORIGIN: string;
   ADMIN_BOOTSTRAP_SECRET?: string;
+  ENVIRONMENT?: string;
 }
 
 const JSON_HEADERS = (origin: string) => ({
   'Content-Type': 'application/json; charset=utf-8',
-  'Access-Control-Allow-Origin': origin || '*',
+  ...(origin ? { 'Access-Control-Allow-Origin': origin } : {}),
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Max-Age': '600',
+  'Cache-Control': 'no-store',
+  'Vary': 'Origin',
   'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
 });
 
-function jsonResponse(data: unknown, status = 200, origin = '*'): Response {
+function jsonResponse(data: unknown, status = 200, origin = ''): Response {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS(origin) });
 }
 
@@ -99,10 +104,13 @@ async function logAudit(db: D1Database, actor: string, action: string, targetId:
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const origin = env.ALLOWED_ORIGIN || '*';
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: JSON_HEADERS(origin) });
+    const configuredOrigins = (env.ALLOWED_ORIGIN || '').split(',').map((value) => value.trim().replace(/\/$/, '')).filter(Boolean);
+    const requestOrigin = (request.headers.get('Origin') || '').trim().replace(/\/$/, '');
+    if (requestOrigin && !configuredOrigins.includes(requestOrigin)) {
+      return new Response('Origin not allowed', { status: 403, headers: { 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
     }
+    const origin = requestOrigin;
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: JSON_HEADERS(origin) });
 
     const url = new URL(request.url);
     const path = url.pathname;
@@ -196,7 +204,8 @@ export default {
         const seqNum = Math.floor(10000 + Math.random() * 89999);
         const year = new Date().getUTCFullYear();
         const referenceId = isService ? `CTG-SRV-${year}-${seqNum}` : `CTG-ENQ-${year}-${seqNum}`;
-        const pin = String(Math.floor(100000 + Math.random() * 899999));
+        const pinBytes = crypto.getRandomValues(new Uint8Array(4));
+        const pin = String(100000 + (new DataView(pinBytes.buffer).getUint32(0, false) % 900000));
 
         await env.DB.prepare('INSERT INTO customers (id, name, mobile_number, village) VALUES (?, ?, ?, ?)')
           .bind(customerId, customerName, mobile, village)
@@ -250,12 +259,14 @@ export default {
 
       // 3. Privacy-Conscious Service Ticket Lookup (Requires ref + verification PIN or mobile last 4)
       if (path === '/api/tickets/lookup' && request.method === 'GET') {
-        const allowed = await checkRateLimit(env.DB, `tlookup:${clientIp}`, 30, 600);
+        const allowed = await checkRateLimit(env.DB, `tlookup:${clientIp}`, 12, 900);
         if (!allowed) return jsonResponse({ error: 'Rate limit exceeded' }, 429, origin);
 
         const ref = (url.searchParams.get('ref') || '').trim().toUpperCase();
         const code = (url.searchParams.get('code') || '').trim();
-        if (!ref || code.length < 4) return jsonResponse({ error: 'Reference ID and verification code required' }, 400, origin);
+        if (!ref || !/^\d{6}$/.test(code)) return jsonResponse({ error: 'Reference ID and six-digit verification PIN required' }, 400, origin);
+        const perTicketAllowed = await checkRateLimit(env.DB, `tlookup-ref:${clientIp}:${ref}`, 8, 900);
+        if (!perTicketAllowed) return jsonResponse({ error: 'Too many attempts for this ticket. Try again later.' }, 429, origin);
 
         const ticket = await env.DB.prepare(
           `SELECT t.*, c.name as customer_name, c.village
@@ -268,7 +279,7 @@ export default {
         if (!ticket) return jsonResponse({ error: 'Ticket not found' }, 404, origin);
 
         const pinHash = await sha256Hex(`${ticket.reference_id}:${code}`);
-        if (pinHash !== ticket.verification_code_hash && code !== ticket.mobile_last4) {
+        if (pinHash !== ticket.verification_code_hash) {
           return jsonResponse({ error: 'Verification code did not match' }, 403, origin);
         }
 
@@ -299,17 +310,22 @@ export default {
 
       // 4. Customer Quotation Approval (Mandatory before chargeable repair)
       if (path === '/api/tickets/approve' && request.method === 'POST') {
+        const allowed = await checkRateLimit(env.DB, `tapprove:${clientIp}`, 8, 900);
+        if (!allowed) return jsonResponse({ error: 'Too many approval attempts. Try again later.' }, 429, origin);
         const body = await request.json<any>();
         const ref = String(body.referenceId || '').trim().toUpperCase();
         const code = String(body.verificationCode || '').trim();
+        if (!ref || !/^\d{6}$/.test(code)) return jsonResponse({ error: 'Reference ID and six-digit verification PIN required' }, 400, origin);
         const ticket = await env.DB.prepare('SELECT * FROM service_tickets WHERE UPPER(reference_id) = ?').bind(ref).first<any>();
         if (!ticket) return jsonResponse({ error: 'Ticket not found' }, 404, origin);
 
         const pinHash = await sha256Hex(`${ticket.reference_id}:${code}`);
-        if (pinHash !== ticket.verification_code_hash && code !== ticket.mobile_last4) {
+        if (pinHash !== ticket.verification_code_hash) {
           return jsonResponse({ error: 'Unauthorized approval attempt' }, 403, origin);
         }
 
+        if (!ticket.quotation_amount_inr || Number(ticket.quotation_amount_inr) <= 0) return jsonResponse({ error: 'There is no chargeable quotation awaiting approval.' }, 409, origin);
+        if (ticket.customer_approved) return jsonResponse({ ok: true, message: 'Quotation was already approved.', referenceId: ticket.reference_id, customerApproved: true }, 200, origin);
         const nowIso = new Date().toISOString();
         await env.DB.prepare(
           `UPDATE service_tickets
@@ -356,7 +372,12 @@ export default {
 
       // 5. One-Time Admin Bootstrap (Uses Wrangler Secret ADMIN_BOOTSTRAP_SECRET — no hardcoded passwords)
       if (path === '/api/admin/bootstrap' && request.method === 'POST') {
+        const allowed = await checkRateLimit(env.DB, `bootstrap:${clientIp}`, 5, 3600);
+        if (!allowed) return jsonResponse({ ok: false, message: 'Bootstrap rate limit reached. Try again later.' }, 429, origin);
         const body = await request.json<any>();
+        const username = String(body.username || '').trim();
+        const password = String(body.password || '');
+        if (!/^[A-Za-z0-9._-]{3,40}$/.test(username) || password.length < 12 || password.length > 256) return jsonResponse({ ok: false, message: 'Username must be 3–40 characters and password must be at least 12 characters.' }, 400, origin);
         if (!env.ADMIN_BOOTSTRAP_SECRET || body.bootstrapSecret !== env.ADMIN_BOOTSTRAP_SECRET) {
           return jsonResponse({ ok: false, message: 'Forbidden' }, 403, origin);
         }
@@ -365,9 +386,9 @@ export default {
           return jsonResponse({ ok: false, message: 'Admin user already initialized' }, 409, origin);
         }
         const salt = randomHex(16);
-        const hash = await hashPasswordPbkdf2(String(body.password), salt);
+        const hash = await hashPasswordPbkdf2(password, salt);
         await env.DB.prepare('INSERT INTO admin_users (id, username, password_hash, password_salt, role_id) VALUES (?, ?, ?, ?, ?)')
-          .bind(crypto.randomUUID(), String(body.username), hash, salt, 'role_owner')
+          .bind(crypto.randomUUID(), username, hash, salt, 'role_owner')
           .run();
         return jsonResponse({ ok: true, message: 'Owner admin account created.' }, 201, origin);
       }
@@ -409,6 +430,20 @@ export default {
       if (path.startsWith('/api/admin/')) {
         const admin = await requireAdmin(request, env);
         if (!admin) return jsonResponse({ error: 'Unauthorized' }, 401, origin);
+
+        if (path === '/api/admin/logout' && request.method === 'POST') {
+          const rawToken = (request.headers.get('Authorization') || '').slice(7).trim();
+          if (rawToken) await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').bind(await sha256Hex(rawToken)).run();
+          return jsonResponse({ ok: true }, 200, origin);
+        }
+        const technicianRoute = path === '/api/admin/tickets' || path.startsWith('/api/admin/tickets/');
+        const salesRoute = path === '/api/admin/products' || path.startsWith('/api/admin/products/') || path === '/api/admin/enquiries';
+        if (admin.role !== 'OWNER' &&
+          ((path === '/api/admin/settings') ||
+           (admin.role === 'TECHNICIAN' && !technicianRoute && path !== '/api/admin/analytics') ||
+           (admin.role === 'SALES' && !salesRoute && path !== '/api/admin/analytics'))) {
+          return jsonResponse({ error: 'Your admin role does not have permission for this operation.' }, 403, origin);
+        }
 
         if (path === '/api/admin/analytics' && request.method === 'GET') {
           const enqCount = await env.DB.prepare('SELECT COUNT(*) as c FROM enquiries').first<{ c: number }>();
@@ -530,14 +565,16 @@ export default {
 
         if (path === '/api/admin/settings' && request.method === 'POST') {
           const body = await request.json<any>();
+          const clean = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max);
+          const phone = clean(body.phoneNumber, 24), whatsapp = clean(body.whatsappNumber, 24), email = clean(body.email, 254);
+          if ((phone && !/^[+0-9 ()-]{7,24}$/.test(phone)) || (whatsapp && !/^[+0-9 ()-]{7,24}$/.test(whatsapp)) || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+            return jsonResponse({ error: 'Please enter valid phone, WhatsApp and email details.' }, 400, origin);
+          }
           const pairs: Array<[string, string]> = [
-            ['business_name', String(body.businessName || 'CYBERTECH – GOKAK')],
-            ['phone_number', String(body.phoneNumber || '')],
-            ['whatsapp_number', String(body.whatsappNumber || '')],
-            ['email', String(body.email || '')],
-            ['address_en', String(body.addressEn || '')],
-            ['address_kn', String(body.addressKn || '')],
-            ['working_hours', String(body.workingHours || '')],
+            ['business_name', clean(body.businessName || 'CYBERTECH – GOKAK', 100)],
+            ['phone_number', phone], ['whatsapp_number', whatsapp], ['email', email],
+            ['address_en', clean(body.addressEn, 240)], ['address_kn', clean(body.addressKn, 240)],
+            ['working_hours', clean(body.workingHours, 120)],
           ];
           for (const [k, v] of pairs) {
             await env.DB.prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_at) VALUES (?, ?, datetime('now'))")
