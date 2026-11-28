@@ -468,9 +468,9 @@ export default {
           const name = String(p.name || '').trim();
           if (!name) return jsonResponse({ error: 'Product name is required.' }, 400, origin);
           await env.DB.prepare(
-            \`INSERT OR REPLACE INTO products
+            `INSERT OR REPLACE INTO products
              (id, category_id, name, name_kn, brand, model, simple_summary_en, simple_summary_kn, specs_json, price_inr, discount_price_inr, is_estimate, availability_status, warranty_info, is_featured, is_approved, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, datetime('now'))\`
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, datetime('now'))`
           ).bind(
             p.id || crypto.randomUUID(), p.categoryId || 'accessories', name,
             String(p.nameKn || name), String(p.brand || 'CYBERTECH'), String(p.model || 'To be confirmed'),
@@ -497,11 +497,11 @@ export default {
 
         if (path === '/api/admin/enquiries' && request.method === 'GET') {
           const rows = await env.DB.prepare(
-            \`SELECT e.id, e.reference_id, e.enquiry_type, e.title, e.details_json, e.status,
+            `SELECT e.id, e.reference_id, e.enquiry_type, e.title, e.details_json, e.status,
                     e.source_platform, e.created_at, e.updated_at,
                     c.name AS customer_name, c.mobile_number, c.village
              FROM enquiries e JOIN customers c ON c.id = e.customer_id
-             ORDER BY e.created_at DESC LIMIT 200\`
+             ORDER BY e.created_at DESC LIMIT 200`
           ).all<any>();
           return jsonResponse((rows.results || []).map((e) => ({
             id: e.id, referenceId: e.reference_id, enquiryType: e.enquiry_type, title: e.title,
@@ -513,9 +513,9 @@ export default {
 
         if (path === '/api/admin/tickets' && request.method === 'GET') {
           const rows = await env.DB.prepare(
-            \`SELECT t.*, c.name AS customer_name, c.mobile_number, c.village
+            `SELECT t.*, c.name AS customer_name, c.mobile_number, c.village
              FROM service_tickets t JOIN customers c ON c.id = t.customer_id
-             ORDER BY t.created_at DESC LIMIT 200\`
+             ORDER BY t.created_at DESC LIMIT 200`
           ).all<any>();
           return jsonResponse((rows.results || []).map((t) => ({
             referenceId: t.reference_id, customerName: t.customer_name, mobileNumber: t.mobile_number,
