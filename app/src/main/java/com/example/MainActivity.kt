@@ -102,6 +102,7 @@ private data class BottomNavTab(
 @Composable
 fun CybertechAppRoot(viewModel: CybertechViewModel) {
     val context = LocalContext.current
+    var showSplash by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -596,6 +597,10 @@ fun CybertechAppRoot(viewModel: CybertechViewModel) {
                         ContactActions.launchWhatsApp(context, contactConfig, msg, ::showContactNotConfigured)
                     }
                 )
+            }
+
+            if (showSplash) {
+                CybertechSplashOverlay(onFinished = { showSplash = false })
             }
         }
     }
