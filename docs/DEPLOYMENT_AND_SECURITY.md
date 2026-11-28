@@ -63,7 +63,8 @@ gradle :app:testDebugUnitTest
 - **Rollback Worker**:
   `npx wrangler rollback`
 - **Security Rules Enforced**:
-  - PBKDF2-SHA256 (100,000 iterations) + random salt per admin user.
+  - PBKDF2-SHA256 (100,000 iterations) + random salt per admin user and new service-ticket PIN.
+  - Existing pre-upgrade SHA-256 ticket PIN hashes remain temporarily verifiable for compatibility; new tickets use PBKDF2.
   - Parameterized SQL queries across every D1 endpoint.
   - Login rate limiting (`rate_limits` table) & audit logging (`audit_logs` table).
   - Ticket lookup and quotation approval require the six-digit verification PIN; the mobile-number last-four fallback is disabled.
