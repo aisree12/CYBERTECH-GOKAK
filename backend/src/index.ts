@@ -439,7 +439,7 @@ export default {
         const technicianRoute = path === '/api/admin/tickets' || path.startsWith('/api/admin/tickets/');
         const salesRoute = path === '/api/admin/products' || path.startsWith('/api/admin/products/') || path === '/api/admin/enquiries';
         if (admin.role !== 'OWNER' &&
-          ((path === '/api/admin/settings') ||
+          ((path === '/api/admin/settings' || path === '/api/admin/tech-updates' || path.startsWith('/api/admin/tech-updates/')) ||
            (admin.role === 'TECHNICIAN' && !technicianRoute && path !== '/api/admin/analytics') ||
            (admin.role === 'SALES' && !salesRoute && path !== '/api/admin/analytics'))) {
           return jsonResponse({ error: 'Your admin role does not have permission for this operation.' }, 403, origin);
@@ -579,6 +579,65 @@ export default {
             completedWorkNotes: t.completed_work_notes, warrantyNotes: t.warranty_notes,
             createdAt: t.created_at, updatedAt: t.updated_at,
           })), 200, origin);
+        }
+
+        if (path === '/api/admin/tech-updates' && request.method === 'GET') {
+          const rows = await env.DB.prepare(
+            `SELECT u.*, s.name AS trusted_source_name
+             FROM tech_updates u LEFT JOIN tech_update_sources s ON s.id = u.source_id
+             ORDER BY u.published_date DESC, u.created_at DESC LIMIT 200`
+          ).all<any>();
+          return jsonResponse((rows.results || []).map((u) => ({
+            id: u.id, topic: u.topic, headlineEn: u.headline_en, headlineKn: u.headline_kn,
+            summaryEn: u.summary_en, summaryKn: u.summary_kn, technicalDetailEn: u.technical_detail_en,
+            publishedDate: u.published_date, sourceName: u.source_name,
+            indiaAvailability: u.india_availability, linkedActionRoute: u.linked_action_route,
+            isPublished: Boolean(u.is_published), trustedSourceName: u.trusted_source_name || '',
+          })), 200, origin);
+        }
+
+        if (path === '/api/admin/tech-updates' && request.method === 'POST') {
+          const u = await request.json<any>();
+          const clean = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max);
+          const topic = clean(u.topic, 80), headline = clean(u.headlineEn, 180);
+          const summary = clean(u.summaryEn, 700), detail = clean(u.technicalDetailEn, 5000);
+          const source = clean(u.sourceName, 120), availability = clean(u.indiaAvailability, 240);
+          if (!topic || !headline || !summary || !detail || !source || !availability) {
+            return jsonResponse({ error: 'Topic, English headline, summary, technical detail, source and India availability are required.' }, 400, origin);
+          }
+          const date = clean(u.publishedDate, 10) || new Date().toISOString().slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
+            return jsonResponse({ error: 'Publish date must use YYYY-MM-DD.' }, 400, origin);
+          }
+          const route = clean(u.linkedActionRoute, 30) || 'products';
+          if (!['products', 'services', 'cctv', 'digital', 'pcbuilder', 'home', 'updates'].includes(route)) {
+            return jsonResponse({ error: 'Choose a valid website action route.' }, 400, origin);
+          }
+          const id = clean(u.id, 80) || crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO tech_updates
+             (id, topic, headline_en, headline_kn, summary_en, summary_kn, technical_detail_en, published_date, source_name, india_availability, linked_action_route, is_published)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET topic = excluded.topic, headline_en = excluded.headline_en,
+               headline_kn = excluded.headline_kn, summary_en = excluded.summary_en, summary_kn = excluded.summary_kn,
+               technical_detail_en = excluded.technical_detail_en, published_date = excluded.published_date,
+               source_name = excluded.source_name, india_availability = excluded.india_availability,
+               linked_action_route = excluded.linked_action_route, is_published = excluded.is_published`
+          ).bind(
+            id, topic, headline, clean(u.headlineKn, 180) || headline,
+            summary, clean(u.summaryKn, 700) || summary, detail, date, source, availability,
+            route, u.isPublished ? 1 : 0
+          ).run();
+          await logAudit(env.DB, admin.username, 'UPSERT_TECH_UPDATE', id, { isPublished: Boolean(u.isPublished) });
+          return jsonResponse({ ok: true, id }, 200, origin);
+        }
+
+        if (path.startsWith('/api/admin/tech-updates/') && request.method === 'DELETE') {
+          const id = decodeURIComponent(path.slice('/api/admin/tech-updates/'.length));
+          const result = await env.DB.prepare('UPDATE tech_updates SET is_published = 0 WHERE id = ?').bind(id).run();
+          if (!result.meta.changes) return jsonResponse({ error: 'Tech update not found.' }, 404, origin);
+          await logAudit(env.DB, admin.username, 'UNPUBLISH_TECH_UPDATE', id);
+          return jsonResponse({ ok: true }, 200, origin);
         }
 
         if (path === '/api/admin/settings' && request.method === 'POST') {
