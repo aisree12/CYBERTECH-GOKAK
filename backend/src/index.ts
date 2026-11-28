@@ -548,35 +548,6 @@ export default {
           return jsonResponse(body, 200, origin);
         }
 
-        if (path === '/api/admin/products' && request.method === 'POST') {
-          const p = await request.json<any>();
-          await env.DB.prepare(
-            `INSERT OR REPLACE INTO products
-             (id, category_id, name, name_kn, brand, model, simple_summary_en, simple_summary_kn, specs_json, price_inr, discount_price_inr, is_estimate, availability_status, warranty_info, is_featured, is_approved, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, datetime('now'))`
-          )
-            .bind(
-              p.id || crypto.randomUUID(),
-              p.categoryId || 'accessories',
-              p.name,
-              p.nameKn || p.name,
-              p.brand,
-              p.model,
-              p.simpleSummaryEn,
-              p.simpleSummaryKn || p.simpleSummaryEn,
-              JSON.stringify(p.specs || {}),
-              p.priceInr ?? null,
-              p.discountPriceInr ?? null,
-              p.isEstimate ? 1 : 0,
-              p.availabilityStatus || 'Admin Verified',
-              p.warrantyInfo || 'Confirmed on quotation',
-              p.isFeatured ? 1 : 0
-            )
-            .run();
-          await logAudit(env.DB, admin.username, 'UPSERT_PRODUCT', String(p.id));
-          return jsonResponse(p, 200, origin);
-        }
-
         if (path.startsWith('/api/admin/tickets/') && request.method === 'PATCH') {
           const ref = decodeURIComponent(path.replace('/api/admin/tickets/', '')).toUpperCase();
           const body = await request.json<any>();
