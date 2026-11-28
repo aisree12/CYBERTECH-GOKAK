@@ -20,11 +20,22 @@ npx wrangler secret put ADMIN_BOOTSTRAP_SECRET
 npx wrangler deploy
 ```
 
+Before deploying, edit `backend/wrangler.toml` and replace `https://YOUR-PAGES-PROJECT.pages.dev` with the exact deployed website origin. Multiple origins may be comma-separated (for example, production Pages URL plus a custom domain). Do not use `*`. Native Android requests without an `Origin` header remain supported.
+
 ### Initialize Owner Admin Account (One-Time)
-```bash
-curl -X POST "https://YOUR_WORKER_URL/api/admin/bootstrap" \
-  -H "Content-Type: application/json" \
-  -d '{"bootstrapSecret":"YOUR_SECRET","username":"owner","password":"STRONG_UNIQUE_PASSWORD"}'
+
+Use a private terminal and enter the secret/password only there; never paste them into GitHub or a chat. Bootstrap is rate-limited, requires a username of 3–40 safe characters and a password of at least 12 characters, and can succeed only once.
+
+PowerShell example (prompts keep the secret and password out of command history):
+```powershell
+$worker = "https://YOUR_WORKER_URL"
+$bootstrapSecret = Read-Host "Bootstrap secret"
+$username = Read-Host "Choose admin username"
+$securePassword = Read-Host "Choose a strong admin password" -AsSecureString
+$password = [System.Net.NetworkCredential]::new("", $securePassword).Password
+$payload = @{ bootstrapSecret = $bootstrapSecret; username = $username; password = $password } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "$worker/api/admin/bootstrap" -ContentType "application/json" -Body $payload
+Remove-Variable bootstrapSecret, password, securePassword, payload
 ```
 
 ## 2. Configure Central Phone Number & API URL
@@ -55,5 +66,9 @@ gradle :app:testDebugUnitTest
   - PBKDF2-SHA256 (100,000 iterations) + random salt per admin user.
   - Parameterized SQL queries across every D1 endpoint.
   - Login rate limiting (`rate_limits` table) & audit logging (`audit_logs` table).
-  - Ticket lookup requires both Reference ID and Verification PIN / mobile last 4 digits.
+  - Ticket lookup and quotation approval require the six-digit verification PIN; the mobile-number last-four fallback is disabled.
+  - Ticket lookup and approval attempts are rate-limited.
+  - CORS accepts only exact origins configured in `ALLOWED_ORIGIN`; requests without an Origin header (native Android clients) are supported.
+  - Admin logout revokes the server-side session; non-owner roles are restricted to their route groups.
+  - Quotation edits before repair begins clear any previous customer approval; quotation changes are blocked after repair starts.
   - Chargeable repairs require recorded customer quotation approval (`customer_approved = 1`).
