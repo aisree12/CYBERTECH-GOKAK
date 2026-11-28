@@ -21,4 +21,4 @@ bucket_name = "cybertech-gokak-media"
 ENVIRONMENT = "production"
 # Comma-separated exact browser origins only. Replace with your deployed Pages URL/custom domain.
 ALLOWED_ORIGIN = "https://YOUR-PAGES-PROJECT.pages.dev"
-# Store ADMIN_BOOTSTRAP_SECRET and SESSION_SECRET via `wrangler secret put` — NEVER commit secrets here.
+# Store ADMIN_BOOTSTRAP_SECRET via `wrangler secret put` — NEVER commit secrets here.
