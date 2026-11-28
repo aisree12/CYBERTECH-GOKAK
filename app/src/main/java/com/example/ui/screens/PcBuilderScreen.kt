@@ -139,15 +139,6 @@ fun PcBuilderScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
-                Image(
-                    painter = painterResource(R.drawable.pc_builder_showcase),
-                    contentDescription = "CYBERTECH custom PC builder showcase",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(18.dp))
-                )
-            }
-
-            item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
                 ) {
