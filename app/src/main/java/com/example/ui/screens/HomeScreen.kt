@@ -702,7 +702,12 @@ private fun HomeActionCard(
             modifier = Modifier.padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Image(\n                painter = painterResource(imageRes),\n                contentDescription = title,\n                contentScale = ContentScale.Crop,\n                modifier = Modifier.fillMaxWidth().height(156.dp).clip(RoundedCornerShape(12.dp))\n            )
+            Image(
+                painter = painterResource(imageRes),
+                contentDescription = title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(156.dp).clip(RoundedCornerShape(12.dp))
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
