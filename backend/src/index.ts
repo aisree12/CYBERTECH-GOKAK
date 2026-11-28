@@ -331,6 +331,8 @@ export default {
         const ref = String(body.referenceId || '').trim().toUpperCase();
         const code = String(body.verificationCode || '').trim();
         if (!ref || !/^\d{6}$/.test(code)) return jsonResponse({ error: 'Reference ID and six-digit verification PIN required' }, 400, origin);
+        const perTicketAllowed = await checkRateLimit(env.DB, `tapprove-ref:${clientIp}:${ref}`, 5, 900);
+        if (!perTicketAllowed) return jsonResponse({ error: 'Too many approval attempts for this ticket. Try again later.' }, 429, origin);
         const ticket = await env.DB.prepare('SELECT * FROM service_tickets WHERE UPPER(reference_id) = ?').bind(ref).first<any>();
         if (!ticket) return jsonResponse({ error: 'Ticket not found' }, 404, origin);
 
