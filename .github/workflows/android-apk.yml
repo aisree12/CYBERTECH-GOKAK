@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Install Android SDK 36 and extension 1
+      - name: Install Android SDK 36
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -45,7 +45,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses
           set -o pipefail
-          "$SDKMANAGER" --install "platforms;android-36" "platforms;android-36-ext1" "build-tools;36.0.0"
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
