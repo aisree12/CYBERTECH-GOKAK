@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+// CYBERTECH bundled showcase artwork
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
