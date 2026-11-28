@@ -224,14 +224,9 @@ private fun ProductCard(
                 )
             }
 
-            Image(
-                painter = painterResource(
-                    if (item.category == ProductCategory.DESKTOP) R.drawable.desktop_showcase
-                    else R.drawable.neon_tech_showcase
-                ),
-                contentDescription = "Representative product category image",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp))
+            CommonsCategoryImage(
+                query = "${item.brand} ${item.name} ${item.model} ${item.category.labelEn}",
+                imageHeight = 190.dp
             )
             Text(
                 text = if (language == AppLanguage.KANNADA) item.nameKn else item.name,
