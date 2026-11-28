@@ -1,14 +1,11 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,11 +21,13 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
 
 private data class CommonsImageResult(
     val thumbnailUrl: String,
@@ -36,7 +35,11 @@ private data class CommonsImageResult(
     val credit: String
 )
 
-private val commonsImageHttpClient = OkHttpClient()
+private val commonsImageHttpClient = OkHttpClient.Builder()
+    .connectTimeout(5, TimeUnit.SECONDS)
+    .readTimeout(5, TimeUnit.SECONDS)
+    .callTimeout(6, TimeUnit.SECONDS)
+    .build()
 
 @Composable
 fun CommonsCategoryImage(
@@ -63,7 +66,7 @@ fun CommonsCategoryImage(
                     .header("User-Agent", "CYBERTECH-GOKAK-Android/1.0 (product image viewer)")
                     .build()
                 commonsImageHttpClient.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) error("Commons image search failed: ${response.code}")
+                    if (!response.isSuccessful) error("Image lookup failed")
                     val json = JSONObject(response.body?.string() ?: error("Empty image response"))
                     val pages = json.optJSONObject("query")?.optJSONObject("pages")
                         ?: error("No matching images")
@@ -74,7 +77,7 @@ fun CommonsCategoryImage(
                         val info = page.optJSONArray("imageinfo")?.optJSONObject(0) ?: continue
                         val original = info.optString("url")
                         val thumbnail = info.optString("thumburl").ifBlank { original }
-                        if (!original.startsWith("https://")) continue
+                        if (!original.startsWith("https://") || !thumbnail.startsWith("https://")) continue
                         val metadata = info.optJSONObject("extmetadata")
                         fun meta(name: String): String = metadata?.optJSONObject(name)
                             ?.optString("value").orEmpty()
@@ -86,7 +89,7 @@ fun CommonsCategoryImage(
                         val credit = listOf(artist, license).filter { it.isNotBlank() }.joinToString(" · ")
                         selected = CommonsImageResult(thumbnail, original, credit)
                     }
-                    selected ?: error("No usable image found")
+                    selected ?: error("No usable image")
                 }
             }
         } catch (_: Exception) {
@@ -94,9 +97,16 @@ fun CommonsCategoryImage(
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        val image = result
-        if (image != null && !failed) {
+    val image = result
+    LaunchedEffect(image, query) {
+        if (image != null && !imageLoaded && !failed) {
+            delay(6000)
+            if (!imageLoaded) failed = true
+        }
+    }
+
+    if (image != null && !failed) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             AsyncImage(
                 model = if (useOriginal) image.originalUrl else image.thumbnailUrl,
                 contentDescription = "Illustrative $query image",
@@ -127,20 +137,6 @@ fun CommonsCategoryImage(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )
-            }
-        } else {
-            Surface(
-                modifier = Modifier.fillMaxWidth().height(imageHeight),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                Box(modifier = Modifier.padding(12.dp)) {
-                    Text(
-                        text = if (failed) "Image temporarily unavailable" else "Finding product image…",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
         }
     }
