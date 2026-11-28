@@ -76,6 +76,7 @@ import com.example.localization.AppLanguage
 import com.example.localization.ExperienceMode
 import com.example.localization.LocalizedStrings
 import com.example.ui.components.AdaptivePageContainer
+import com.example.ui.components.CommonsCategoryImage
 import com.example.ui.components.HonestQuoteBadge
 import com.example.ui.navigation.CybertechRoutes
 import com.example.ui.theme.CyberAmber
@@ -188,6 +189,7 @@ fun HomeScreen(
                             accentColor = CyberBluePrimary,
                             badge = null,
                             testTag = "home_card_buy_pc",
+                            imageQuery = "desktop computer PC tower gaming computer hardware",
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_PRODUCTS) }
                         )
@@ -198,6 +200,7 @@ fun HomeScreen(
                             accentColor = Color(0xFF0284C7),
                             badge = null,
                             testTag = "home_card_buy_laptop",
+                            imageQuery = "laptop notebook computer",
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_LAPTOPS) }
                         )
@@ -210,6 +213,7 @@ fun HomeScreen(
                             accentColor = CyberAmber,
                             badge = null,
                             testTag = "home_card_cctv",
+                            imageQuery = "CCTV security surveillance camera",
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_CCTV) }
                         )
@@ -220,6 +224,7 @@ fun HomeScreen(
                             accentColor = CyberEmerald,
                             badge = strings.cardServicePriorityBadge,
                             testTag = "home_card_service",
+                            imageQuery = "computer repair technician electronics repair",
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_SERVICES) }
                         )
@@ -232,6 +237,7 @@ fun HomeScreen(
                             accentColor = CyberViolet,
                             badge = null,
                             testTag = "home_card_mobile_app",
+                            imageQuery = "mobile app smartphone development",
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_APP_DEV) }
                         )
@@ -242,6 +248,7 @@ fun HomeScreen(
                             accentColor = Color(0xFF0F766E),
                             badge = null,
                             testTag = "home_card_website",
+                            imageQuery = "web design website development computer screen",
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigate(CybertechRoutes.ROUTE_WEB_DEV) }
                         )
@@ -482,8 +489,8 @@ fun HomeScreen(
             containerColor = CyberCobalt,
             contentColor = Color.White,
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(18.dp)
+                .align(Alignment.BottomStart)
+                .padding(start = 18.dp, bottom = 18.dp)
                 .scale(shareScale.value)
                 .testTag("home_share_app_button")
         )
@@ -665,6 +672,7 @@ private fun HomeActionCard(
     badge: String?,
     testTag: String,
     modifier: Modifier = Modifier,
+    imageQuery: String,
     onClick: () -> Unit
 ) {
     Card(
@@ -675,9 +683,10 @@ private fun HomeActionCard(
         modifier = modifier.testTag(testTag)
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            CommonsCategoryImage(query = imageQuery)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
