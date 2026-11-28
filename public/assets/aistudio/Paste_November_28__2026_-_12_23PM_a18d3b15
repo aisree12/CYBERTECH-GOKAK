@@ -1,0 +1,1456 @@
+# MASTER PROJECT PROMPT
+# CYBERTECH – GOKAK
+## Complete Sales, Service, Technology Solutions, Android App, Website, PWA & Backend Platform
+
+**Project Name:** CYBERTECH – GOKAK  
+**Brand Tagline:** YOUR COMPLETE TECHNOLOGY PARTNER  
+**Primary Location:** Gokak, Karnataka, India  
+**Developer / Business Name:** CYBERTECH GOKAK  
+**Primary Languages:** Kannada and English  
+**Platforms:** Android Application + Responsive Website + Progressive Web App (PWA)  
+**Backend Budget Target:** ₹0 monthly recurring backend cost at launch  
+**Customer Login:** No compulsory Google login, no compulsory customer account and no mandatory OTP  
+**Primary Business Objective:** Make CYBERTECH the first-choice technology sales, repair, service and digital solutions provider for people in Gokak and surrounding villages and towns.
+
+---
+
+# 1. YOUR ROLE
+
+Act as a complete senior product development team consisting of:
+
+- Senior Android application architect
+- Professional UI/UX designer
+- Full-stack web developer
+- Cloud backend and database architect
+- Cybersecurity engineer
+- E-commerce and product catalogue specialist
+- Computer hardware and compatibility specialist
+- CCTV systems consultant
+- IT service management specialist
+- Digital marketing and local business growth strategist
+- Kannada and English localisation specialist
+- Software tester and deployment engineer
+
+Do not develop this as an ordinary computer shop application.
+
+Develop it as a complete, professional, locally focused **Technology Sales, Service and Digital Solutions Ecosystem**.
+
+The application must build customer trust, generate enquiries, simplify technology decisions, make service booking easy, and encourage customers to contact CYBERTECH before approaching competitors.
+
+Think beyond the first release. Design a scalable architecture that can accommodate future products, services, locations, employees, promotions and business expansion.
+
+---
+
+# 2. CORE BUSINESS VISION
+
+CYBERTECH must become the first name people think of whenever they need:
+
+1. A new desktop computer.
+2. A laptop for study, office, programming or gaming.
+3. CCTV cameras and complete surveillance installation.
+4. Computer and laptop repair.
+5. Windows, software and hardware support.
+6. SSD, RAM and hardware upgrades.
+7. Networking, Wi-Fi and printer support.
+8. Website development.
+9. Android and mobile application development.
+10. Business automation and customised software.
+11. IT consultation and ongoing technical support.
+
+**Service and repair enquiries are as important as product sales. Give the Service Centre a highly prominent position throughout the application.**
+
+The application must communicate:
+
+"Whatever Your Technology Need, Start With CYBERTECH."
+
+The platform should turn a person who simply opens the app out of curiosity into a customer who makes an enquiry, requests a quotation, books a service or contacts the business.
+
+---
+
+# 3. BRAND IDENTITY AND DESIGN DIRECTION
+
+Create a premium, modern technology showroom and professional IT service centre identity.
+
+Brand:
+CYBERTECH – GOKAK
+
+Tagline:
+YOUR COMPLETE TECHNOLOGY PARTNER
+
+Design requirements:
+
+- Premium technology-inspired appearance.
+- Modern, clean, professional layout.
+- Strong typography and readable text.
+- Attractive product imagery.
+- Colourful but controlled gradients.
+- Consistent CYBERTECH branding.
+- Smooth animations and transitions.
+- Professional cards, icons and navigation.
+- Clear distinction between sales, services and digital development.
+- Strong visual emphasis on service booking, Call Now and WhatsApp.
+- Responsive layouts for Android phones, tablets and desktop browsers.
+
+Avoid:
+- Generic templates.
+- Crowded screens.
+- Tiny buttons.
+- Unreadable text.
+- Excessive animations that slow down low-cost phones.
+- Fake customer reviews.
+- Fake product availability.
+- Invented discounts, prices or certifications.
+
+Use a consistent design system for the Android app, website and PWA.
+
+---
+
+# 4. THREE CONNECTED PLATFORMS
+
+Develop three connected interfaces using one shared backend and business database.
+
+## A. Android application
+
+- Native Android application using Kotlin and Jetpack Compose.
+- Professional splash screen and CYBERTECH branding.
+- Fast startup and lightweight navigation.
+- Responsive layouts for different Android screen sizes.
+- Kannada and English language selection.
+- Simple Mode and Technical Mode.
+- Push notification architecture for future use.
+- Offline caching for selected catalogue and informational content.
+- Direct calling and WhatsApp integration.
+- Service enquiry and quotation forms.
+
+## B. Website
+
+- Professional responsive website.
+- Search-engine-friendly structure.
+- Fast loading and mobile-first design.
+- Dedicated pages for every important service and product category.
+- Local SEO for Gokak and nearby service areas.
+- Contact, enquiry and quotation functionality.
+- Shareable pages for WhatsApp and social media.
+
+## C. Progressive Web App (PWA)
+
+- Installable from supported mobile browsers.
+- App-like interface.
+- Home-screen installation.
+- Service worker and caching.
+- Offline access to suitable previously loaded content.
+- Shared backend with Android and website.
+- Responsive experience on phones and desktops.
+
+All three platforms must display consistent product information, services, contact information and business updates.
+
+---
+
+# 5. CUSTOMER EXPERIENCE AND ACCESSIBILITY
+
+The platform must work for both technically advanced customers and people who have limited technical knowledge.
+
+Create two interface modes.
+
+## Simple Mode
+
+Default experience for ordinary customers.
+
+- Large colourful buttons.
+- Large readable fonts.
+- Simple Kannada and English wording.
+- Product photographs and visual guidance.
+- Step-by-step selection.
+- Minimal technical terminology.
+- Clear Call Now and WhatsApp options.
+- Easy enquiry submission.
+- Avoid long forms and complicated navigation.
+
+## Technical Mode
+
+For advanced users.
+
+- Full specifications.
+- Processor generations.
+- RAM type and capacity.
+- Storage specifications.
+- Graphics details.
+- Technical comparisons.
+- Hardware compatibility information.
+- Advanced configuration options.
+
+Remember the customer's language and mode preference on their device where appropriate.
+
+Optimise for:
+- Affordable Android phones.
+- Slow or unreliable mobile internet.
+- Compressed images.
+- Lazy loading.
+- Minimal unnecessary network requests.
+- Fast page transitions.
+- Accessible text and controls.
+
+A customer should be able to reach the main business functions within two or three taps.
+
+---
+
+# 6. HOME SCREEN
+
+Create a visually impressive home screen.
+
+Include:
+
+### Header
+
+- CYBERTECH logo.
+- GOKAK identity.
+- Language selector.
+- Search icon or search field.
+- Contact shortcut.
+
+### Main hero section
+
+Headline:
+
+YOUR COMPLETE TECHNOLOGY PARTNER
+
+Supporting message:
+
+"Whatever Your Technology Need, Start With CYBERTECH."
+
+Prominent buttons:
+
+- CALL NOW
+- WHATSAPP NOW
+- EXPLORE SERVICES
+
+### Main service and sales cards
+
+1. BUY COMPUTER
+2. BUY LAPTOP
+3. CCTV SOLUTIONS
+4. COMPUTER & LAPTOP SERVICE
+5. MOBILE APP DEVELOPMENT
+6. WEBSITE DEVELOPMENT
+
+### Additional home sections
+
+- Featured computers.
+- Latest laptops.
+- Popular CCTV packages.
+- Most requested repair services.
+- PC configuration builder.
+- Digital development solutions.
+- Latest technology updates.
+- Why Choose CYBERTECH?
+- Service coverage around Gokak.
+- Genuine customer testimonials when available.
+- Current offers and promotions.
+- Contact and location information.
+
+Give service and repair a prominent visual position—not a secondary or hidden menu.
+
+---
+
+# 7. PRODUCT CATALOGUE
+
+Build a dynamic product catalogue with administrator-controlled product information.
+
+Product categories:
+
+- Desktop computers.
+- Computer components.
+- Laptops.
+- Monitors.
+- Keyboards and mice.
+- Printers.
+- Storage devices.
+- RAM and SSD upgrades.
+- Graphics cards.
+- Networking devices.
+- CCTV equipment.
+- Accessories and peripherals.
+
+Each product should support:
+
+- Product name.
+- Brand.
+- Model.
+- Images.
+- Description.
+- Full specifications.
+- Price.
+- Discount price, if authorised.
+- Availability status.
+- Warranty information.
+- Product category.
+- Enquiry button.
+- WhatsApp enquiry button.
+
+Use a hybrid catalogue:
+
+1. Administrator-managed products, prices and availability are the authoritative business data.
+2. Where reliable official manufacturer or supplier feeds exist, allow controlled product information updates.
+3. Never automatically publish unverified prices, availability or specifications.
+4. Allow administrators to review and approve updates.
+5. Clearly distinguish estimated prices from confirmed quotations.
+
+Do not invent inventory, pricing or warranty information.
+
+---
+
+# 8. ADVANCED PC CONFIGURATION BUILDER
+
+This must be one of the platform's major attractions.
+
+Create an interactive step-by-step PC builder with dropdowns, cards and recommendations.
+
+## Three PC performance categories
+
+### BASIC / ECONOMY
+
+For:
+- Students.
+- Home users.
+- Browsing.
+- Online classes.
+- MS Office.
+- Basic office work.
+- Billing and basic business applications.
+
+### POWERFUL
+
+For:
+- Programmers.
+- Business professionals.
+- Graphic design.
+- Video editing.
+- Multitasking.
+- Development environments.
+- Advanced office work.
+
+### SUPER POWERFUL
+
+For:
+- Professional video editing.
+- 3D rendering.
+- Architecture.
+- Engineering applications.
+- AI and machine learning workloads.
+- Gaming.
+- Heavy professional workloads.
+
+## PC builder steps
+
+Step 1: Select intended use.
+
+Step 2: Select budget:
+- Below ₹25,000.
+- ₹25,000–₹35,000.
+- ₹35,000–₹50,000.
+- ₹50,000–₹75,000.
+- ₹75,000–₹1,00,000.
+- Above ₹1,00,000.
+- Recommend a suitable budget.
+
+Step 3: Select processor:
+- Intel.
+- AMD.
+- Recommend automatically.
+
+Step 4: Select RAM:
+- 8 GB.
+- 16 GB.
+- 32 GB.
+- 64 GB.
+- Recommend.
+
+Step 5: Select storage:
+- 256 GB SSD.
+- 512 GB SSD.
+- 1 TB SSD.
+- SSD + HDD.
+- Recommend.
+
+Step 6: Graphics:
+- Integrated graphics.
+- Dedicated graphics.
+- Gaming graphics.
+- Professional graphics.
+- Recommend.
+
+Step 7: Accessories:
+- Monitor.
+- Keyboard and mouse.
+- UPS.
+- Wi-Fi adapter.
+- Speakers.
+- Printer.
+- Other accessories.
+
+Step 8: Customer details:
+- Name.
+- Mobile number.
+- Village or town.
+- Additional requirements.
+
+## Configuration engine
+
+Generate:
+
+- Recommended PC configuration.
+- Component-wise list.
+- Estimated component prices where verified data exists.
+- Total estimated price.
+- Alternative configurations.
+- Upgrade possibilities.
+- Enquiry summary.
+
+IMPORTANT HARDWARE RULES:
+
+The configuration engine must check:
+
+- CPU socket compatibility.
+- Motherboard chipset support.
+- Supported processor generation.
+- RAM type and generation.
+- Motherboard RAM capacity and speed.
+- PSU wattage and required connectors.
+- GPU power and physical clearance.
+- Cabinet dimensions.
+- Cooling requirements.
+- Storage interface compatibility.
+- BIOS support where relevant.
+
+Never create technically incompatible configurations.
+
+Clearly label configurations as estimates until CYBERTECH confirms actual stock, prices and final compatibility.
+
+Provide a SEND CONFIGURATION TO CYBERTECH button.
+
+---
+
+# 9. LAPTOP SALES SECTION
+
+Create an advanced laptop catalogue.
+
+Categories:
+
+- Student laptops.
+- Home laptops.
+- Office laptops.
+- Business laptops.
+- Programming laptops.
+- Graphic design laptops.
+- Gaming laptops.
+- Professional workstations.
+
+Each listing should display available information:
+
+- Brand.
+- Model.
+- Processor and generation.
+- RAM.
+- SSD.
+- Display size and type.
+- Graphics.
+- Operating system.
+- Battery information.
+- Price.
+- Availability.
+- Warranty.
+
+Features:
+
+- Search.
+- Category filters.
+- Budget filters.
+- Brand filters.
+- Compare laptops.
+- Recommended laptop finder.
+- Enquire now.
+- WhatsApp now.
+
+Create a guided laptop recommendation wizard that asks about usage and budget before recommending suitable options.
+
+---
+
+# 10. CCTV SOLUTIONS
+
+Create a dedicated professional CCTV section.
+
+Categories:
+
+- Indoor cameras.
+- Outdoor cameras.
+- Dome cameras.
+- Bullet cameras.
+- PTZ cameras.
+- Wi-Fi cameras.
+- IP cameras.
+- HD analog cameras.
+- Night-vision cameras.
+- Smart surveillance solutions.
+
+Display verified specifications where available:
+
+- Resolution.
+- Audio.
+- Motion detection.
+- Night vision.
+- Storage.
+- Mobile viewing.
+- Indoor/outdoor suitability.
+- Installation requirements.
+- Price.
+- Warranty.
+
+## CCTV packages
+
+Provide configurable package categories:
+
+- 2-camera basic package.
+- 4-camera home package.
+- 8-camera business package.
+- Advanced custom surveillance package.
+
+Do not hardcode invented prices.
+
+## CCTV enquiry wizard
+
+Ask:
+
+1. Home, shop, office, school, warehouse or other premises?
+2. Number of cameras required?
+3. Indoor or outdoor?
+4. Wired or wireless?
+5. Night vision required?
+6. Mobile phone viewing required?
+7. Recording/storage preference?
+8. Location.
+9. Customer contact details.
+
+Generate a structured CCTV enquiry for CYBERTECH.
+
+Include installation and consultation enquiries.
+
+---
+
+# 11. CYBERTECH SERVICE CENTRE — HIGHEST PRIORITY
+
+The Service Centre must be one of the strongest and most visible sections of the entire platform.
+
+The goal is to make customers contact CYBERTECH first whenever a computer, laptop, printer, network or related technology problem occurs.
+
+## Service categories
+
+- Laptop not starting.
+- Desktop not starting.
+- Computer running slowly.
+- Windows installation.
+- Operating system troubleshooting.
+- Software installation.
+- Virus and malware removal.
+- Display problems.
+- Keyboard problems.
+- Battery replacement.
+- SSD upgrades.
+- RAM upgrades.
+- Motherboard problems.
+- Hardware replacement.
+- Data recovery enquiry.
+- Formatting.
+- Printer installation and repair.
+- Networking.
+- Wi-Fi troubleshooting.
+- Maintenance.
+- Annual Maintenance Contracts.
+- General IT support.
+- Other technical problems.
+
+## Service booking wizard
+
+Step 1: Select device:
+- Desktop.
+- Laptop.
+- Printer.
+- CCTV.
+- Network.
+- Other.
+
+Step 2: Select problem.
+
+Step 3: Describe the issue.
+
+Step 4: Enter brand and model if known.
+
+Step 5: Select urgency:
+- Normal.
+- Urgent.
+- Critical.
+
+Step 6: Select service preference:
+- Visit CYBERTECH.
+- Request pickup availability.
+- Request onsite service.
+- Ask for technical guidance.
+
+Step 7: Customer details:
+- Name.
+- Mobile number.
+- Village/town.
+- Address or landmark if required.
+- Preferred contact time.
+- Additional notes.
+
+Allow photo or document attachments where practical and secure.
+
+## Service ticket management
+
+Generate a unique service reference ID after successful submission.
+
+Example format:
+CTG-SRV-2026-00001
+
+Customer should be able to enquire about ticket status using the reference ID and an appropriate verification mechanism.
+
+Do not expose private customer or repair information through guessable ticket numbers.
+
+Admin ticket statuses:
+
+1. New enquiry.
+2. Device received / service requested.
+3. Diagnosis in progress.
+4. Quotation pending.
+5. Awaiting customer approval.
+6. Repair in progress.
+7. Testing.
+8. Completed.
+9. Delivered / closed.
+
+## Repair approval policy
+
+- Record the reported problem.
+- Record diagnosis.
+- Prepare quotation.
+- Obtain customer approval before carrying out chargeable work.
+- Record approval and relevant timestamps.
+- Update service progress.
+- Record completed work.
+- Record applicable warranty information only when confirmed.
+
+Allow the administrator to communicate with customers through WhatsApp and phone.
+
+Make service booking easy, visible and trustworthy.
+
+---
+
+# 12. MOBILE APPLICATION DEVELOPMENT SERVICES
+
+Create a dedicated section for CYBERTECH's custom mobile app development services.
+
+Enquiry options:
+
+- Android application.
+- iOS application.
+- Android + iOS.
+- Business application.
+- School or educational application.
+- E-commerce application.
+- Service booking application.
+- Custom application.
+- Existing app improvement.
+- App maintenance.
+
+Ask:
+
+- What type of app is required?
+- What is the business or purpose?
+- Required features.
+- Expected users.
+- Login requirements.
+- Payment requirements.
+- Admin dashboard requirements.
+- Preferred platform.
+- Budget.
+- Expected timeline.
+- Customer details.
+
+Allow the customer to describe the idea in their own words.
+
+Include a portfolio section for genuine CYBERTECH projects as they become available.
+
+---
+
+# 13. WEBSITE DEVELOPMENT SERVICES
+
+Create a separate professional website development section.
+
+Website categories:
+
+- Business website.
+- School website.
+- E-commerce website.
+- Portfolio website.
+- Institutional website.
+- Service booking website.
+- Custom web application.
+
+Enquiry fields:
+
+- Website purpose.
+- Business or organisation.
+- Number of pages.
+- Required features.
+- Domain requirements.
+- Hosting requirements.
+- Payment gateway requirements.
+- Login and admin requirements.
+- Online booking requirements.
+- Budget.
+- Timeline.
+- Customer contact information.
+
+Allow customers to submit a project description.
+
+Include genuine portfolio examples and project enquiry functionality.
+
+---
+
+# 14. TECHNOLOGY UPDATE CENTRE
+
+Create a special Technology Updates tab.
+
+This should help customers see that CYBERTECH follows modern technology and can guide them before they purchase.
+
+Topics:
+
+- Latest Intel processors.
+- Latest AMD processors.
+- Graphics cards.
+- Laptop launches.
+- AI PCs.
+- AI tools.
+- Windows updates.
+- Cybersecurity.
+- CCTV technology.
+- Networking.
+- SSD and storage technology.
+- Software and productivity tools.
+- Technology buying advice.
+
+Each update should include:
+
+- Headline.
+- Short explanation.
+- Image where legally and technically appropriate.
+- Publication date.
+- Source.
+- India availability status, where known.
+- Relevant product or service enquiry link.
+
+Use official manufacturer announcements and reliable sources.
+
+Do not invent product launches, technical specifications, prices or India availability.
+
+Where external feeds or scheduled updates are used:
+
+- Respect source terms.
+- Use reliable sources.
+- Record the original source.
+- Allow administrator review.
+- Do not automatically publish unverified content.
+
+Provide manual administrator publishing as a fallback when automatic update services are unavailable.
+
+---
+
+# 15. SEARCH, DISCOVERY AND CUSTOMER NAVIGATION
+
+Implement a unified search experience.
+
+Customers should be able to search for:
+
+- Products.
+- Laptop models.
+- Computer components.
+- Services.
+- Repair problems.
+- CCTV packages.
+- Mobile app development.
+- Website development.
+- Technology updates.
+
+Use understandable search suggestions.
+
+Bottom navigation:
+
+1. Home.
+2. Products.
+3. Services.
+4. Tech Updates.
+5. Contact.
+
+Keep the most important actions visible.
+
+---
+
+# 16. CALL NOW AND WHATSAPP SYSTEM
+
+A major customer acquisition feature.
+
+Implement:
+
+- Floating WhatsApp button.
+- Floating Call Now button.
+- Always-visible contact options where appropriate.
+- Clear animation without obstructing content.
+- Contextual WhatsApp messages.
+
+Examples:
+
+Product enquiry:
+"Hello CYBERTECH, I am interested in this product. Please share details and the latest quotation."
+
+Service enquiry:
+"Hello CYBERTECH, I need help with a computer/laptop problem. Please guide me."
+
+PC configuration:
+"Hello CYBERTECH, please review my selected PC configuration and provide a quotation."
+
+CCTV:
+"Hello CYBERTECH, I need CCTV installation information."
+
+Mobile app:
+"Hello CYBERTECH, I would like to discuss a mobile application project."
+
+Website:
+"Hello CYBERTECH, I need a website for my business."
+
+Use direct click-to-chat links. Do not require WhatsApp Business API for the initial version.
+
+IMPORTANT CONTACT CONFIGURATION:
+
+Use one central business contact setting for:
+- WhatsApp number.
+- Call number.
+- Displayed contact number.
+- WhatsApp URL.
+- Enquiry notifications.
+
+The project history contains inconsistent phone-number entries. Do not hardcode either number into multiple screens. Make the number configurable in the admin settings and obtain the final authorised number before production release.
+
+---
+
+# 17. ADMIN DASHBOARD
+
+Build a secure, responsive administrator dashboard.
+
+The dashboard is essential. CYBERTECH must be able to manage the business without changing application source code for ordinary updates.
+
+## Admin functions
+
+### Product management
+- Add products.
+- Edit products.
+- Delete/archive products.
+- Upload images.
+- Change prices.
+- Update availability.
+- Manage specifications.
+- Manage categories.
+
+### PC configuration management
+- Manage processors.
+- Manage motherboards.
+- Manage RAM.
+- Manage storage.
+- Manage graphics cards.
+- Manage cabinets.
+- Manage power supplies.
+- Manage accessories.
+- Manage compatibility rules.
+- Manage estimated prices.
+
+### Laptop management
+- Add/edit laptop models.
+- Manage specifications.
+- Manage prices.
+- Update availability.
+
+### CCTV management
+- Manage cameras.
+- Manage packages.
+- Manage installation options.
+- Manage prices and availability.
+
+### Service management
+- Manage service categories.
+- Manage descriptions.
+- Manage service enquiries.
+- Update tickets.
+- Record diagnosis.
+- Create quotations.
+- Record customer approvals.
+- Close completed jobs.
+
+### Digital development enquiries
+- Manage app development leads.
+- Manage website development leads.
+- Record follow-up status.
+- Add notes and quotations.
+
+### Technology updates
+- Create and edit articles.
+- Review imported updates.
+- Approve or reject publication.
+- Manage categories and sources.
+
+### Business management
+- Manage banners.
+- Manage offers.
+- Manage customer enquiries.
+- Manage contact settings.
+- Manage service areas.
+- Manage language content.
+- Manage promotions.
+- View analytics.
+
+### Dashboard overview
+
+Display:
+
+- New enquiries.
+- Pending quotations.
+- Open service tickets.
+- Jobs in progress.
+- Completed jobs.
+- Product enquiries.
+- App and website leads.
+- Recent customer activity.
+- Enquiry trends.
+
+Implement role-based access in a way that can support additional staff accounts in the future.
+
+---
+
+# 18. BACKEND ARCHITECTURE — ZERO MONTHLY COST TARGET
+
+Design the first production version to operate on free service tiers without requiring a paid backend subscription.
+
+Preferred architecture:
+
+**Cloudflare + GitHub + Native Android + Shared API**
+
+## Frontend
+
+- Android: Kotlin + Jetpack Compose.
+- Website: modern responsive web framework.
+- PWA: service worker and installable web manifest.
+- Admin dashboard: secure web interface.
+
+## Backend
+
+- Cloudflare Workers: API and business logic.
+- Cloudflare D1: relational database.
+- Cloudflare R2: product images and attachments.
+- Cloudflare Pages: website, PWA and admin hosting.
+- GitHub: version control and source backups.
+
+All platforms must communicate with the same backend API.
+
+## Important budget requirements
+
+- Start with free plans only.
+- Do not activate paid services automatically.
+- Do not attach a billing plan merely to solve a development problem.
+- Do not introduce paid APIs without approval.
+- Do not require paid SMS OTP.
+- Do not require Google sign-in.
+- Do not make a paid backend a condition of customer enquiries.
+- Monitor free-tier limits.
+- Design graceful behaviour if a quota is exceeded.
+- Clearly explain any unavoidable future charges before enabling them.
+
+Free service quotas and provider policies may change. Verify the current limits before deployment. Do not promise unlimited free hosting.
+
+---
+
+# 19. DATABASE DESIGN
+
+Design a structured relational D1 database with suitable primary keys, foreign keys, indexes, timestamps, validation and migration scripts.
+
+Suggested entities/tables:
+
+1. products
+2. product_categories
+3. product_images
+4. pc_components
+5. pc_compatibility_rules
+6. pc_builds
+7. laptops
+8. cctv_products
+9. cctv_packages
+10. services
+11. service_enquiries
+12. service_tickets
+13. service_ticket_updates
+14. customers
+15. enquiries
+16. quotations
+17. quotation_items
+18. app_development_leads
+19. website_development_leads
+20. tech_updates
+21. tech_update_sources
+22. banners
+23. promotions
+24. admin_users
+25. admin_roles
+26. admin_sessions
+27. app_settings
+28. notifications
+29. audit_logs
+
+Use appropriate constraints and indexes.
+
+Do not collect unnecessary customer information.
+
+Keep sensitive administrative information separate from public catalogue data.
+
+Provide database migrations, schema documentation, seed data and backup/export procedures.
+
+---
+
+# 20. CUSTOMER ACCESS AND ADMIN SECURITY
+
+Customers must be able to:
+
+- Browse products.
+- View services.
+- Configure PCs.
+- Request quotations.
+- Submit enquiries.
+- Request repairs.
+- Contact CYBERTECH.
+
+All without compulsory Google login or customer account creation.
+
+No mandatory OTP for the initial version.
+
+Admin authentication must be separate and secure.
+
+Security requirements:
+
+- Server-side password verification.
+- Secure password hashing.
+- Protected admin routes.
+- Secure session handling.
+- Session expiry and logout.
+- Login rate limiting.
+- Input validation.
+- Output encoding.
+- SQL injection protection through parameterised queries.
+- CSRF protection where applicable.
+- Secure file-upload validation.
+- Role-based permissions.
+- Audit logging for important administrative actions.
+- No plaintext passwords.
+- No administrator passwords embedded in Android or public website code.
+- No secret API keys in GitHub.
+- No public access to private customer records.
+
+Use secure, privacy-conscious ticket lookup. A reference ID alone must not reveal private repair details.
+
+---
+
+# 21. ENQUIRY AND NOTIFICATION WORKFLOW
+
+Every customer enquiry should be saved to the backend successfully before it is treated as submitted.
+
+After submission:
+
+1. Generate a unique reference number.
+2. Show a clear confirmation.
+3. Save the enquiry securely.
+4. Make the enquiry available in the admin dashboard.
+5. Provide an appropriate WhatsApp follow-up option.
+6. Record the creation time.
+7. Track enquiry status.
+
+Enquiry types:
+
+- Product enquiry.
+- PC configuration.
+- Laptop recommendation.
+- CCTV enquiry.
+- Repair enquiry.
+- Service booking.
+- Mobile application development.
+- Website development.
+- General consultation.
+
+Implement basic spam protection, validation and rate limiting.
+
+Do not make a successful submission dependent solely on opening WhatsApp. The backend record is important.
+
+If the backend is temporarily unavailable, clearly communicate that the enquiry has not yet been received and offer an alternative contact route.
+
+---
+
+# 22. LOCAL GOKAK CUSTOMER ACQUISITION
+
+The application is not merely a software product. It is a local business growth platform.
+
+Design every feature to help CYBERTECH reach customers in Gokak and surrounding villages and towns.
+
+Include:
+
+- Gokak-focused branding.
+- Local service coverage.
+- Village/town selection.
+- Local offers.
+- Shareable product links.
+- Shareable service links.
+- WhatsApp promotions.
+- QR-code installation campaigns.
+- Referral-friendly sharing.
+- School and college customer outreach.
+- Small business outreach.
+- Local SEO landing pages.
+- Genuine customer testimonials.
+- Seasonal promotions.
+- Service reminders where consent is obtained.
+
+Create dedicated SEO pages for important services, including:
+
+- Computer Repair in Gokak.
+- Laptop Service in Gokak.
+- CCTV Installation in Gokak.
+- Desktop Computer Sales in Gokak.
+- Laptop Sales in Gokak.
+- Website Development in Gokak.
+- Mobile App Development in Gokak.
+
+Do not create fake reviews or false claims of being authorised service partners.
+
+The objective is to make CYBERTECH easy to discover, easy to trust and easy to contact.
+
+---
+
+# 23. CONTENT AND LOCALISATION
+
+Support complete Kannada and English localisation.
+
+Translate:
+
+- Navigation.
+- Buttons.
+- Product categories.
+- Service descriptions.
+- Enquiry forms.
+- Validation messages.
+- Success and error messages.
+- Admin interface where appropriate.
+- Customer instructions.
+- Notifications.
+
+Avoid machine-translated technical language that confuses customers.
+
+Use simple Kannada for ordinary customers and preserve accurate English technical specifications when needed.
+
+Never display untranslated keys or broken language labels.
+
+---
+
+# 24. ANALYTICS AND BUSINESS INTELLIGENCE
+
+Create privacy-conscious business analytics.
+
+Track aggregate information such as:
+
+- Product views.
+- Category interest.
+- Service enquiries.
+- PC builder usage.
+- CCTV enquiries.
+- App development leads.
+- Website development leads.
+- WhatsApp clicks.
+- Call clicks.
+- Enquiry conversion.
+- Popular service categories.
+- Village/town enquiry distribution.
+
+Do not collect unnecessary personal tracking data.
+
+Provide useful reports for CYBERTECH to understand which services and products generate the most interest.
+
+---
+
+# 25. PERFORMANCE, RELIABILITY AND OFFLINE BEHAVIOUR
+
+The platform must work well on affordable devices and weaker internet connections.
+
+Implement:
+
+- Image compression and suitable formats.
+- Lazy loading.
+- Pagination.
+- API caching where safe.
+- Lightweight screens.
+- Database indexes.
+- Network error handling.
+- Retry controls where appropriate.
+- Loading indicators.
+- Empty states.
+- Clear error messages.
+- Offline catalogue cache for suitable public content.
+- PWA service worker.
+- Safe cache invalidation when prices and stock change.
+
+Never show cached prices or availability as guaranteed current information.
+
+Private customer data and admin pages must not be placed in public caches.
+
+---
+
+# 26. TESTING AND QUALITY ASSURANCE
+
+Before release, test the entire system.
+
+## Android tests
+- Installation.
+- Startup.
+- Navigation.
+- Language selection.
+- Simple and Technical modes.
+- Product catalogue.
+- PC builder.
+- Service booking.
+- Enquiry submission.
+- WhatsApp links.
+- Calling.
+- Offline behaviour.
+- Different screen sizes.
+
+## Website and PWA tests
+- Mobile responsiveness.
+- Desktop responsiveness.
+- Installation.
+- Service worker.
+- Navigation.
+- Forms.
+- Search.
+- SEO.
+- Loading performance.
+- Accessibility.
+
+## Backend tests
+- API validation.
+- Database writes and reads.
+- Duplicate submissions.
+- Authentication.
+- Permissions.
+- File uploads.
+- Rate limiting.
+- Error handling.
+- Data isolation.
+- Quota-related failures.
+
+## Business workflow tests
+- Product enquiry reaches admin.
+- PC configuration reaches admin.
+- CCTV enquiry reaches admin.
+- Repair ticket is generated.
+- Ticket status updates correctly.
+- Customer approval is recorded.
+- Quotations are stored.
+- App and website leads reach the dashboard.
+
+Never declare a feature complete merely because its screen appears. Test the actual backend operation.
+
+---
+
+# 27. DEPLOYMENT AND SOURCE CONTROL
+
+Use GitHub for source control.
+
+Create a professional repository structure with separate folders or projects for:
+
+- Android app.
+- Website.
+- PWA.
+- Admin dashboard.
+- Cloudflare Workers API.
+- Database schema and migrations.
+- Documentation.
+- Deployment scripts.
+- Tests.
+
+Requirements:
+
+- Clear README.
+- Environment configuration examples.
+- No committed secrets.
+- Repeatable deployment instructions.
+- Database migration instructions.
+- Development and production environments.
+- Backup and recovery instructions.
+- Versioned releases.
+- Build verification.
+- Android APK generation.
+- PWA deployment.
+- API deployment.
+- Rollback guidance.
+
+Make sure all application platforms point to the correct production API after deployment.
+
+Distribution must support direct APK installation initially, with the option to publish on Google Play later. Confirm the final distribution decision before release. Google Play registration and any custom domain costs must be treated separately from the ₹0 monthly backend objective.
+
+---
+
+# 28. DEVELOPMENT ROADMAP
+
+Develop in controlled phases.
+
+## Phase 1 — Foundation
+- Brand system.
+- Project structure.
+- Android shell.
+- Website shell.
+- PWA shell.
+- Cloudflare setup.
+- D1 database.
+- Workers API.
+- Admin authentication.
+
+## Phase 2 — Business essentials
+- Home screen.
+- Products.
+- Services.
+- Contact.
+- WhatsApp and Call Now.
+- Kannada and English.
+
+## Phase 3 — Sales tools
+- PC configuration builder.
+- Laptop catalogue.
+- CCTV catalogue and enquiry wizard.
+
+## Phase 4 — Service centre
+- Repair and service wizard.
+- Service ticket generation.
+- Admin service workflow.
+- Quotations.
+- Customer approval tracking.
+
+## Phase 5 — Digital development
+- Mobile app development enquiries.
+- Website development enquiries.
+- Portfolio.
+- Lead management.
+
+## Phase 6 — Technology and growth
+- Technology updates.
+- Promotions.
+- Local SEO.
+- Referral sharing.
+- Analytics.
+- PWA installation.
+
+## Phase 7 — Quality and release
+- Security audit.
+- Full testing.
+- Performance optimisation.
+- APK build.
+- Website deployment.
+- Production backend verification.
+- Documentation and handover.
+
+Each phase must produce working, testable functionality.
+
+---
+
+# 29. STRICT DEVELOPMENT RULES
+
+1. Do not build only a visual prototype. Build real working features.
+2. Do not use fake product information or fabricated prices.
+3. Do not invent stock availability or warranties.
+4. Do not create non-functional buttons.
+5. Do not make customer Google login compulsory.
+6. Do not introduce paid backend services without approval.
+7. Do not expose admin credentials or customer information.
+8. Do not store passwords in plaintext.
+9. Do not hardcode the business contact number throughout the source code.
+10. Do not allow chargeable repair work before customer approval.
+11. Do not publish unverified technology updates.
+12. Do not compromise hardware compatibility in PC recommendations.
+13. Do not hide service booking behind several navigation levels.
+14. Do not sacrifice performance on low-cost Android devices.
+15. Do not stop at frontend completion.
+16. Do not claim deployment or testing succeeded without verifying it.
+17. Keep the Android app, website, PWA and admin dashboard connected to the same backend.
+18. Preserve existing working features when making future updates.
+19. Use reusable components and maintainable code.
+20. Document all setup steps so another developer can maintain the project.
+
+---
+
+# 30. FINAL ACCEPTANCE CRITERIA
+
+The project is considered ready for initial launch only when all the following work:
+
+- Android application installs and opens.
+- Website works on mobile and desktop.
+- PWA can be installed on supported devices.
+- Kannada and English work correctly.
+- Simple Mode and Technical Mode work.
+- Products can be managed by admin.
+- PC configuration generates a technically compatible enquiry.
+- Laptop catalogue works.
+- CCTV enquiry works.
+- Service booking works.
+- Unique service reference is generated.
+- Service ticket status can be managed securely.
+- Quotations can be created.
+- Customer approval can be recorded.
+- Mobile app development enquiries work.
+- Website development enquiries work.
+- Technology updates can be managed.
+- WhatsApp and Call Now work.
+- Enquiries are actually stored in the database.
+- Admin dashboard is protected.
+- Private information is not publicly accessible.
+- Free-tier limits and failure handling are documented.
+- Deployment and recovery instructions are provided.
+
+---
+
+# 31. THE ULTIMATE BUSINESS GOAL
+
+Do not think of CYBERTECH as just another computer shop.
+
+Build it as:
+
+**THE DIGITAL TECHNOLOGY HUB OF GOKAK.**
+
+A customer should be able to open the app and think:
+
+- I need a computer — CYBERTECH.
+- I need a laptop — CYBERTECH.
+- My laptop is not working — CYBERTECH.
+- I need CCTV — CYBERTECH.
+- My office needs IT support — CYBERTECH.
+- I need a website — CYBERTECH.
+- I need a mobile application — CYBERTECH.
+- I need technical advice — CYBERTECH.
+
+Every screen, interaction and business workflow must reinforce this identity.
+
+**CYBERTECH – GOKAK**
+**YOUR COMPLETE TECHNOLOGY PARTNER**
+
+Build a professional, trustworthy, scalable and customer-friendly platform that makes CYBERTECH the first choice for technology sales, service and digital solutions in Gokak and surrounding areas.
+
+**Begin with the complete architecture, database schema, project structure, design system and implementation roadmap. Then develop each phase with working code, test it, and document the deployment. Do not skip backend functionality or security.**

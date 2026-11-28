@@ -1,0 +1,6 @@
+{
+  "name": "Cybertech Gokak",
+  "description": "Complete technology sales, service centre, PC configuration builder, CCTV solutions, and digital development platform for Gokak, Karnataka.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

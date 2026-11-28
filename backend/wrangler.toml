@@ -1,0 +1,23 @@
+name = "cybertech-gokak-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Cloudflare Free Tier Target:
+# - Workers: 100,000 requests/day free
+# - D1: 5 GB storage, 5M row reads/day, 100k row writes/day free
+# - R2: 10 GB storage, 1M Class A / 10M Class B ops/month free (verify current limits before production)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cybertech_gokak_db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "cybertech-gokak-media"
+
+[vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGIN = "*"
+# Store ADMIN_BOOTSTRAP_SECRET and SESSION_SECRET via `wrangler secret put` — NEVER commit secrets here.
