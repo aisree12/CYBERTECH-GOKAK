@@ -77,6 +77,116 @@ async function submitEnquiry(payload) {
   }
 }
 
+
+async function adminApi(path, options = {}) {
+  const base = (localStorage.getItem('cybertech_api_base') || '').replace(/\/$/, '');
+  if (!base) throw new Error('Set the Cloudflare Worker API URL first.');
+  const response = await fetch(base + path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.adminToken, ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    state.adminToken = ''; sessionStorage.removeItem('cybertech_admin_token');
+    throw new Error('Your admin session expired. Please sign in again.');
+  }
+  if (!response.ok) throw new Error(data.error || data.message || 'Request failed (' + response.status + ')');
+  return data;
+}
+
+async function adminLogin(event) {
+  event.preventDefault();
+  const base = (localStorage.getItem('cybertech_api_base') || '').replace(/\/$/, '');
+  const error = document.getElementById('admLoginError');
+  if (!base) { error.textContent = 'Save your Cloudflare Worker API URL first.'; return; }
+  const button = event.submitter; if (button) button.disabled = true;
+  try {
+    const response = await fetch(base + '/api/admin/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: document.getElementById('admUser').value.trim(), password: document.getElementById('admPass').value })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.token) throw new Error(data.message || data.error || 'Login failed.');
+    state.adminToken = data.token; sessionStorage.setItem('cybertech_admin_token', data.token);
+    renderAdminDashboard();
+  } catch (err) { error.textContent = err.message; }
+  finally { if (button) button.disabled = false; }
+}
+
+async function renderAdminDashboard(section = 'overview') {
+  const mount = document.getElementById('adminMount'); if (!mount) return;
+  mount.innerHTML = '<div class="card">Loading secure dashboard…</div>';
+  try {
+    const [stats, products, enquiries, tickets, settings, techUpdates] = await Promise.all([
+      adminApi('/api/admin/analytics'), adminApi('/api/admin/products'),
+      adminApi('/api/admin/enquiries'), adminApi('/api/admin/tickets'),
+      adminApi('/api/admin/settings'), adminApi('/api/admin/tech-updates')
+    ]);
+    state.adminData = { stats, products, enquiries, tickets, settings, techUpdates };
+    const nav = [['overview','Overview'],['products','Products'],['enquiries','Enquiries'],['tickets','Service Tickets'],['tech-updates','Tech Updates'],['settings','Business Settings']];
+    mount.innerHTML = `
+      <div class="admin-topline"><div><strong>Signed in securely</strong><span class="admin-live">● Connected</span></div><button class="btn-outline" onclick="adminLogout()">Sign out</button></div>
+      <nav class="admin-nav">${nav.map(([id,label]) => `<button class="admin-nav-btn ${section===id?'active':''}" onclick="renderAdminSection('${id}')">${label}</button>`).join('')}</nav>
+      <div id="adminSection"></div>`;
+    renderAdminSection(section);
+  } catch (err) {
+    mount.innerHTML = '<div class="card"><h2>Dashboard unavailable</h2><p class="admin-error">' + esc(err.message) + '</p><button class="btn-primary" onclick="renderAdminDashboard()">Retry</button><button class="btn-outline" onclick="adminLogout()">Sign out</button></div>';
+  }
+}
+
+window.renderAdminSection = (section) => {
+  const d = state.adminData || {}, host = document.getElementById('adminSection'); if (!host) return;
+  document.querySelectorAll('.admin-nav-btn').forEach((b) => b.classList.toggle('active', b.textContent.toLowerCase().replace(' ','') === section.replace(' ','') || b.getAttribute('onclick').includes("'" + section + "'")));
+  if (section === 'overview') {
+    const cards = [['New Enquiries',d.stats?.newEnquiries],['Open Service Tickets',d.stats?.openServiceTickets],['Pending Quotations',d.stats?.pendingQuotations],['Jobs In Progress',d.stats?.jobsInProgress],['Completed Jobs',d.stats?.completedJobs],['Product Enquiries',d.stats?.productEnquiries],['Digital Leads',d.stats?.digitalDevLeads]];
+    host.innerHTML = '<div class="admin-kpis">' + cards.map(([label,value]) => '<article class="admin-kpi"><span>' + esc(label) + '</span><strong>' + esc(value ?? 0) + '</strong></article>').join('') + '</div><div class="admin-two-col"><article class="card"><h3>Recent enquiries</h3>' + (d.enquiries||[]).slice(0,5).map(e=>'<p class="admin-list-row"><strong>'+esc(e.customerName)+'</strong><span>'+esc(e.title)+'</span><small>'+esc(e.referenceId)+'</small></p>').join('') + '</article><article class="card"><h3>Latest service tickets</h3>' + (d.tickets||[]).slice(0,5).map(t=>'<p class="admin-list-row"><strong>'+esc(t.referenceId)+'</strong><span>'+esc(t.problemTitle)+'</span><small>'+esc(t.customerName)+' · Stage '+esc(t.statusCode)+'/9</small></p>').join('') + '</article></div>';
+  } else if (section === 'products') {
+    host.innerHTML = '<div class="card"><div class="admin-section-head"><div><h2>Product catalogue</h2><p class="muted">Only publish prices and stock that CYBERTECH has verified.</p></div><button class="btn-primary" onclick="adminProductForm()">＋ Add product</button></div><div id="adminProductEditor"></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Availability</th><th>Action</th></tr></thead><tbody>' + (d.products||[]).map(p=>'<tr><td><strong>'+esc(p.name)+'</strong><small>'+esc(p.brand||'')+' · '+esc(p.model||'')+'</small></td><td>'+esc(p.categoryId)+'</td><td>'+(p.priceInr?'₹'+esc(p.priceInr):'On enquiry')+'</td><td>'+esc(p.availabilityStatus)+'</td><td><button class="btn-small" onclick="adminProductForm(&quot;'+encodeURIComponent(p.id)+'&quot;)">Edit</button> <button class="btn-small danger" onclick="adminArchiveProduct(&quot;'+encodeURIComponent(p.id)+'&quot;)">Archive</button></td></tr>').join('') + '</tbody></table></div></div>';
+  } else if (section === 'enquiries') {
+    host.innerHTML = '<div class="card"><h2>Customer enquiries & follow-up</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Reference / Date</th><th>Customer</th><th>Request</th><th>Type</th><th>Follow-up status</th><th>Contact</th></tr></thead><tbody>' + (d.enquiries||[]).map(e=>'<tr><td><strong>'+esc(e.referenceId)+'</strong><small>'+esc(e.createdAt)+'</small></td><td>'+esc(e.customerName)+'<small>'+esc(e.village)+'</small></td><td>'+esc(e.title)+'</td><td>'+esc(e.enquiryType)+'</td><td><select id="enqStatus-'+esc(e.referenceId)+'">'+['NEW','CONTACTED','IN_PROGRESS','QUOTED','CLOSED'].map(x=>'<option value="'+x+'" '+(String(e.status).toUpperCase()===x?'selected':'')+'>'+x.replace('_',' ')+'</option>').join('')+'</select><button class="btn-small" onclick="adminUpdateEnquiry(&quot;'+esc(e.referenceId)+'&quot;)">Save</button></td><td><a href="tel:'+esc(e.mobileNumber)+'">Call '+esc(e.mobileNumber)+'</a></td></tr>').join('') + '</tbody></table></div></div>';
+  } else if (section === 'tickets') {
+    host.innerHTML = '<div class="card"><h2>Service centre operations</h2><p class="muted">A chargeable repair cannot enter stage 6 until customer approval is recorded.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Ticket / Customer</th><th>Device / Problem</th><th>Stage</th><th>Quotation</th><th>Manage</th></tr></thead><tbody>' + (d.tickets||[]).map(t=>'<tr><td><strong>'+esc(t.referenceId)+'</strong><small>'+esc(t.customerName)+' · '+esc(t.mobileNumber)+'</small></td><td>'+esc(t.deviceType)+'<small>'+esc(t.problemTitle)+'</small></td><td>'+esc(t.statusCode)+'/9 '+(t.customerApproved?'· Approved':'· Approval pending')+'</td><td>'+(t.quotationAmountInr?'₹'+esc(t.quotationAmountInr):'—')+'</td><td><button class="btn-small" onclick="adminTicketForm(\''+esc(t.referenceId)+'\')">Update</button></td></tr>').join('') + '</tbody></table></div><div id="adminTicketEditor"></div></div>';
+  } else if (section === 'tech-updates') {
+    host.innerHTML = '<div class="card"><div class="admin-section-head"><div><h2>Technology updates</h2><p class="muted">Publish only verified updates with a named source and India availability.</p></div><button class="btn-primary" onclick="adminTechUpdateForm()">＋ Create update</button></div><div id="adminTechEditor"></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Topic / Headline</th><th>Source</th><th>Publication</th><th>Action</th></tr></thead><tbody>'+(d.techUpdates||[]).map(u=>'<tr><td>'+esc(u.publishedDate)+'</td><td><strong>'+esc(u.topic)+'</strong><small>'+esc(u.headlineEn)+'</small></td><td>'+esc(u.sourceName)+'</td><td>'+(u.isPublished?'Published':'Draft')+'</td><td><button class="btn-small" onclick="adminTechUpdateForm(&quot;'+encodeURIComponent(u.id)+'&quot;)">Edit</button> <button class="btn-small danger" onclick="adminUnpublishTechUpdate(&quot;'+encodeURIComponent(u.id)+'&quot;)">Unpublish</button></td></tr>').join('')+'</tbody></table></div></div>';
+  } else if (section === 'settings') {
+    const x=d.settings||{};
+    host.innerHTML = '<form class="card admin-settings" id="adminSettingsForm"><h2>Business contact settings</h2><p class="muted">These values feed the website contact actions when public settings are synchronized.</p>'+adminField('Business name','businessName',x.businessName)+adminField('Phone number','phoneNumber',x.phoneNumber,'tel')+adminField('WhatsApp number','whatsappNumber',x.whatsappNumber,'tel')+adminField('Email','email',x.email,'email')+adminField('Address (English)','addressEn',x.addressEn)+adminField('Address (Kannada)','addressKn',x.addressKn)+adminField('Working hours','workingHours',x.workingHours)+'<button class="btn-primary" type="submit">Save business settings</button><p id="adminSettingsMessage" role="status"></p></form>';
+    document.getElementById('adminSettingsForm').onsubmit = async (e) => { e.preventDefault(); const body={}; new FormData(e.currentTarget).forEach((v,k)=>body[k]=v); try { await adminApi('/api/admin/settings',{method:'POST',body:JSON.stringify(body)}); d.settings=body; state.settings={...state.settings,...body}; updateFloatingContacts(); document.getElementById('adminSettingsMessage').textContent='Settings saved successfully. Public contact links are updated in this session.'; } catch(err){document.getElementById('adminSettingsMessage').textContent=err.message;} };
+  }
+};
+
+function adminField(label,name,value,type='text') { return '<div class="form-group"><label>'+esc(label)+'</label><input name="'+name+'" type="'+type+'" value="'+esc(value||'')+'"></div>'; }
+window.adminProductForm = (id='') => {
+  const p=(state.adminData.products||[]).find(x=>x.id===id)||{};
+  const host=document.getElementById('adminProductEditor'); if(!host)return;
+  const categories=[['desktop','Desktop PCs'],['laptop','Laptops'],['components','Components'],['monitors','Monitors'],['peripherals','Keyboards & Mice'],['printers','Printers'],['storage','Storage & SSD'],['ram','RAM Upgrades'],['gpu','Graphics Cards'],['networking','Networking & Wi-Fi'],['cctv','CCTV Equipment'],['accessories','Accessories']];
+  host.innerHTML='<form class="admin-editor" id="adminProductForm"><h3>'+(id?'Edit product':'Add product')+'</h3><input type="hidden" name="id" value="'+esc(p.id||'')+'"><div class="admin-form-grid">'+adminField('Product name (English)','name',p.name)+adminField('Product name (Kannada)','nameKn',p.nameKn)+adminField('Brand','brand',p.brand)+adminField('Model','model',p.model)+adminField('Price (INR)','priceInr',p.priceInr,'number')+adminField('Discount price (INR)','discountPriceInr',p.discountPriceInr,'number')+adminField('Availability','availabilityStatus',p.availabilityStatus||'Confirm with CYBERTECH')+adminField('Warranty','warrantyInfo',p.warrantyInfo||'Confirmed on quotation')+'</div><div class="form-group"><label>Product category</label><select name="categoryId">'+categories.map(([value,label])=>'<option value="'+value+'" '+((p.categoryId||'accessories')===value?'selected':'')+'>'+label+'</option>').join('')+'</select></div><div class="form-group"><label>Short description (English)</label><textarea name="simpleSummaryEn" rows="2">'+esc(p.simpleSummaryEn||'')+'</textarea></div><div class="form-group"><label>Short description (Kannada)</label><textarea name="simpleSummaryKn" rows="2">'+esc(p.simpleSummaryKn||'')+'</textarea></div><div class="form-group"><label>Specifications (JSON object)</label><textarea name="specsJson" rows="5" spellcheck="false">'+esc(JSON.stringify(p.specs||{},null,2))+'</textarea></div><label class="admin-check"><input type="checkbox" name="isEstimate" '+(p.isEstimate?'checked':'')+'> Price is an estimate</label> <label class="admin-check"><input type="checkbox" name="isFeatured" '+(p.isFeatured?'checked':'')+'> Featured product</label><p><button class="btn-primary" type="submit">Save product</button> <button class="btn-outline" type="button" onclick="document.getElementById(&quot;adminProductEditor&quot;).innerHTML=&quot;&quot;">Cancel</button></p><p id="adminProductMessage"></p></form>';
+  document.getElementById('adminProductForm').onsubmit=async(e)=>{
+    e.preventDefault();const form=e.currentTarget,body={};new FormData(form).forEach((v,k)=>body[k]=v);
+    try{
+      body.specs=JSON.parse(body.specsJson||'{}');
+      if(!body.specs||typeof body.specs!=='object'||Array.isArray(body.specs))throw new Error('Specifications must be a JSON object.');
+      delete body.specsJson;
+      body.isEstimate=form.elements.isEstimate.checked;body.isFeatured=form.elements.isFeatured.checked;
+      body.priceInr=body.priceInr===''?null:Number(body.priceInr);
+      body.discountPriceInr=body.discountPriceInr===''?null:Number(body.discountPriceInr);
+      await adminApi('/api/admin/products',{method:'POST',body:JSON.stringify(body)});
+      await renderAdminDashboard('products');
+    }catch(err){document.getElementById('adminProductMessage').textContent=err.message;}
+  };
+};
+window.adminUpdateEnquiry=async(ref)=>{const field=document.getElementById('enqStatus-'+ref);if(!field)return;try{await adminApi('/api/admin/enquiries/'+encodeURIComponent(ref),{method:'PATCH',body:JSON.stringify({status:field.value})});const item=(state.adminData.enquiries||[]).find(x=>x.referenceId===ref);if(item)item.status=field.value;field.insertAdjacentHTML('afterend','<small class="admin-live">Saved</small>');}catch(err){alert(err.message);}};
+window.adminTechUpdateForm = (id='') => {
+  const u=(state.adminData.techUpdates||[]).find(x=>x.id===id)||{};
+  const host=document.getElementById('adminTechEditor'); if(!host)return;
+  host.innerHTML='<form class="admin-editor" id="adminTechForm"><h3>'+(id?'Edit technology update':'Create technology update')+'</h3><input type="hidden" name="id" value="'+esc(u.id||'')+'"><div class="admin-form-grid">'+adminField('Topic','topic',u.topic)+adminField('Headline (English)','headlineEn',u.headlineEn)+adminField('Headline (Kannada)','headlineKn',u.headlineKn)+adminField('Source name','sourceName',u.sourceName)+adminField('India availability','indiaAvailability',u.indiaAvailability)+adminField('Publish date','publishedDate',u.publishedDate||new Date().toISOString().slice(0,10),'date')+'</div><div class="form-group"><label>Summary (English)</label><textarea name="summaryEn" rows="3" required>'+esc(u.summaryEn||'')+'</textarea></div><div class="form-group"><label>Summary (Kannada)</label><textarea name="summaryKn" rows="3">'+esc(u.summaryKn||'')+'</textarea></div><div class="form-group"><label>Technical detail (English)</label><textarea name="technicalDetailEn" rows="5" required>'+esc(u.technicalDetailEn||'')+'</textarea></div><div class="form-group"><label>Website action</label><select name="linkedActionRoute">'+['products','services','cctv','digital','pcbuilder','home','updates'].map(x=>'<option value="'+x+'" '+((u.linkedActionRoute||'products')===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><label class="admin-check"><input type="checkbox" name="isPublished" '+(u.isPublished?'checked':'')+'> Publish this update publicly</label><p><button class="btn-primary" type="submit">Save update</button> <button class="btn-outline" type="button" onclick="document.getElementById(&quot;adminTechEditor&quot;).innerHTML=&quot;&quot;">Cancel</button></p><p id="adminTechMessage"></p></form>';
+  document.getElementById('adminTechForm').onsubmit=async(e)=>{e.preventDefault();const form=e.currentTarget,body={};new FormData(form).forEach((v,k)=>body[k]=v);body.isPublished=form.elements.isPublished.checked;try{await adminApi('/api/admin/tech-updates',{method:'POST',body:JSON.stringify(body)});await renderAdminDashboard('tech-updates');}catch(err){document.getElementById('adminTechMessage').textContent=err.message;}};
+};
+window.adminUnpublishTechUpdate=async(id)=>{if(!confirm('Unpublish this update from the public website?'))return;try{await adminApi('/api/admin/tech-updates/'+encodeURIComponent(id),{method:'DELETE'});await renderAdminDashboard('tech-updates');}catch(err){alert(err.message);}};
+window.adminArchiveProduct=async(id)=>{if(!confirm('Archive this product from the public catalogue?'))return;try{await adminApi('/api/admin/products/'+encodeURIComponent(id),{method:'DELETE'});await renderAdminDashboard('products');}catch(err){alert(err.message);}};
+window.adminTicketForm=(ref)=>{const t=(state.adminData.tickets||[]).find(x=>x.referenceId===ref);const host=document.getElementById('adminTicketEditor');if(!t||!host)return;host.innerHTML='<form class="admin-editor" id="adminTicketForm"><h3>Update '+esc(ref)+'</h3><div class="admin-form-grid"><div class="form-group"><label>Status stage (1–9)</label><select name="statusCode">'+Array.from({length:9},(_,i)=>'<option value="'+(i+1)+'" '+(t.statusCode===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div>'+adminField('Quotation amount (INR)','quotationAmountInr',t.quotationAmountInr,'number')+adminField('Diagnosis notes','diagnosisNotes',t.diagnosisNotes)+adminField('Completed work','completedWorkNotes',t.completedWorkNotes)+adminField('Warranty notes','warrantyNotes',t.warrantyNotes)+'</div><p>Customer approval: <strong>'+(t.customerApproved?'Recorded':'Not recorded')+'</strong></p><button class="btn-primary" type="submit">Save ticket update</button><p id="adminTicketMessage"></p></form>';document.getElementById('adminTicketForm').onsubmit=async(e)=>{e.preventDefault();const body={};new FormData(e.currentTarget).forEach((v,k)=>body[k]=v);body.statusCode=Number(body.statusCode);body.quotationAmountInr=body.quotationAmountInr===''?null:Number(body.quotationAmountInr);try{await adminApi('/api/admin/tickets/'+encodeURIComponent(ref),{method:'PATCH',body:JSON.stringify(body)});await renderAdminDashboard('tickets');}catch(err){document.getElementById('adminTicketMessage').textContent=err.message;}};};
+window.adminLogout=async()=>{try{await adminApi('/api/admin/logout',{method:'POST'});}catch{}state.adminToken='';sessionStorage.removeItem('cybertech_admin_token');state.adminData=null;render();};
+
 function render() {
   const root = document.getElementById('appRoot');
   const isKn = state.lang === 'kn';
@@ -187,10 +297,10 @@ function render() {
 
         <div class="card">
           <h2>Track Service Ticket</h2>
-          <p class="muted">Requires Ticket Reference ID + 6-digit PIN (or last 4 digits of mobile).</p>
+          <p class="muted">Enter the Ticket Reference ID and six-digit verification PIN provided when the service was booked.</p>
           <form id="trackForm">
             <div class="form-group"><label>Ticket Reference ID</label><input id="trkRef" placeholder="CTG-SRV-2026-00001" required /></div>
-            <div class="form-group"><label>Verification PIN / Last 4 Mobile Digits</label><input id="trkCode" required /></div>
+            <div class="form-group"><label>Six-digit verification PIN</label><input id="trkCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required /></div>
             <button class="btn-primary" type="submit">Check Ticket Status</button>
           </form>
           <div id="trkResult" style="margin-top:12px"></div>
@@ -295,41 +405,15 @@ function render() {
     `;
   } else if (state.tab === 'admin') {
     root.innerHTML = `
-      <div class="card">
-        <h2>CYBERTECH Admin Dashboard</h2>
-        <div class="form-group">
-          <label>Cloudflare Workers API Base URL</label>
-          <input id="admApiBase" value="${esc(API_BASE)}" placeholder="https://cybertech-gokak-api.your-subdomain.workers.dev" />
+      <section class="admin-shell">
+        <div class="admin-heading">
+          <div><span class="tag">SECURE CONTROL CENTRE</span><h1>CYBERTECH Admin</h1><p class="muted">Manage your store, customers and service operations.</p></div>
+          <div class="admin-api"><label for="admApiBase">Cloudflare Worker API URL</label><div class="admin-api-row"><input id="admApiBase" value="${esc(localStorage.getItem('cybertech_api_base') || '')}" placeholder="https://your-worker.workers.dev"><button class="btn-outline" onclick="saveApiBase()">Save URL</button></div></div>
         </div>
-        <button class="btn-outline" style="margin-bottom:16px" onclick="saveApiBase()">Save API Endpoint</button>
-        <form id="admLoginForm">
-          <div class="form-group"><label>Admin Username</label><input id="admUser" required /></div>
-          <div class="form-group"><label>Admin Password</label><input id="admPass" type="password" required /></div>
-          <button class="btn-primary" type="submit">Sign In to Admin API</button>
-        </form>
-        <div id="admStatus" style="margin-top:12px"></div>
-      </div>
-    `;
-    document.getElementById('admLoginForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const base = localStorage.getItem('cybertech_api_base') || '';
-      if (!base) { alert('Save your Cloudflare Workers API Base URL first.'); return; }
-      const r = await fetch(`${base}/api/admin/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: document.getElementById('admUser').value, password: document.getElementById('admPass').value })
-      });
-      const d = await r.json();
-      if (r.ok && d.token) {
-        state.adminToken = d.token;
-        sessionStorage.setItem('cybertech_admin_token', d.token);
-        const ar = await fetch(`${base}/api/admin/analytics`, { headers: { Authorization: `Bearer ${d.token}` } });
-        const stats = await ar.json();
-        document.getElementById('admStatus').innerHTML = `<div class="card"><strong>Signed in as ${esc(d.username)} (${esc(d.role)})</strong><p>Total Enquiries: ${esc(stats.newEnquiries)} • Open Tickets: ${esc(stats.openServiceTickets)} • Pending Quotes: ${esc(stats.pendingQuotations)}</p></div>`;
-      } else {
-        document.getElementById('admStatus').innerHTML = `<p style="color:#dc2626">${esc(d.message || 'Login failed')}</p>`;
-      }
-    };
+        <div id="adminMount"><div class="card"><h2>Admin sign in</h2><form id="admLoginForm"><div class="form-group"><label>Username</label><input id="admUser" autocomplete="username" required></div><div class="form-group"><label>Password</label><input id="admPass" type="password" autocomplete="current-password" required></div><button class="btn-primary" type="submit">Sign in securely</button></form><p id="admLoginError" class="admin-error" role="alert"></p></div></div>
+      </section>`;
+    document.getElementById('admLoginForm').onsubmit = adminLogin;
+    if (state.adminToken) renderAdminDashboard();
   }
 }
 

@@ -1,7 +1,10 @@
 package com.example.ui.screens
 
+// CYBERTECH bundled showcase artwork
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +21,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -35,6 +44,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.AssistChip
@@ -42,6 +52,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -52,6 +63,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -60,6 +73,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.model.BusinessContactConfig
 import com.example.data.model.ProductItem
 import com.example.data.model.TechUpdateItem
@@ -68,6 +82,7 @@ import com.example.localization.AppLanguage
 import com.example.localization.ExperienceMode
 import com.example.localization.LocalizedStrings
 import com.example.ui.components.AdaptivePageContainer
+import com.example.ui.components.CommonsCategoryImage
 import com.example.ui.components.HonestQuoteBadge
 import com.example.ui.navigation.CybertechRoutes
 import com.example.ui.theme.CyberAmber
@@ -91,9 +106,18 @@ fun HomeScreen(
     onCallNow: () -> Unit,
     onWhatsAppNow: (String) -> Unit,
     onNavigate: (String) -> Unit,
-    onEnquireProduct: (ProductItem) -> Unit
+    onEnquireProduct: (ProductItem) -> Unit,
+    onShareApp: () -> Unit = {}
 ) {
+    val shareTransition = rememberInfiniteTransition(label = "share_button_pulse")
+    val shareScale = shareTransition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(animation = tween(1100), repeatMode = RepeatMode.Reverse),
+        label = "share_button_scale"
+    )
     AdaptivePageContainer {
+        Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 110.dp),
@@ -458,6 +482,19 @@ fun HomeScreen(
                 }
             }
         }
+        ExtendedFloatingActionButton(
+            onClick = onShareApp,
+            icon = { Icon(Icons.Default.Share, contentDescription = "Share app") },
+            text = { Text("Share App", fontWeight = FontWeight.Bold) },
+            containerColor = CyberCobalt,
+            contentColor = Color.White,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 18.dp, bottom = 18.dp)
+                .scale(shareScale.value)
+                .testTag("home_share_app_button")
+        )
+        }
     }
 }
 
@@ -645,7 +682,7 @@ private fun HomeActionCard(
         modifier = modifier.testTag(testTag)
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(

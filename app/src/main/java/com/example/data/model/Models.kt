@@ -204,7 +204,7 @@ data class BusinessContactConfig(
     val addressEn: String = "Gokak, Belagavi District, Karnataka - 591307",
     val addressKn: String = "ಗೋಕಾಕ, ಬೆಳಗಾವಿ ಜಿಲ್ಲೆ, ಕರ್ನಾಟಕ - 591307",
     val workingHours: String = "Mon–Sat: 9:30 AM – 8:30 PM",
-    val apiBaseUrl: String = ""
+    val apiBaseUrl: String = "https://cybertech-gokak-api.ezygames123.workers.dev"
 )
 
 data class PromotionBanner(

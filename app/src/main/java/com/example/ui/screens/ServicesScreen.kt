@@ -392,7 +392,7 @@ fun ServicesScreen(
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(strings.trackTicketTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
-                                    text = "Both Ticket Reference ID and your 6-digit PIN (or last 4 mobile digits) are required to protect your privacy.",
+                                    text = "Enter your Ticket Reference ID and the six-digit verification PIN shown when you booked the service.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

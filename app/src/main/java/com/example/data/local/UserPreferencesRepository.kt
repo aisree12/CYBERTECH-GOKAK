@@ -48,7 +48,7 @@ class UserPreferencesRepository(private val context: Context) {
             addressEn = prefs[Keys.ADDRESS_EN] ?: "Gokak, Belagavi District, Karnataka - 591307",
             addressKn = prefs[Keys.ADDRESS_KN] ?: "ಗೋಕಾಕ, ಬೆಳಗಾವಿ ಜಿಲ್ಲೆ, ಕರ್ನಾಟಕ - 591307",
             workingHours = prefs[Keys.WORKING_HOURS] ?: "Mon–Sat: 9:30 AM – 8:30 PM",
-            apiBaseUrl = prefs[Keys.API_BASE_URL].orEmpty()
+            apiBaseUrl = prefs[Keys.API_BASE_URL]?.takeIf { it.isNotBlank() } ?: "https://cybertech-gokak-api.ezygames123.workers.dev"
         )
     }
 

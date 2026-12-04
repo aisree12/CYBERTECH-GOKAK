@@ -54,6 +54,7 @@ import com.example.localization.AppLanguage
 import com.example.localization.ExperienceMode
 import com.example.localization.LocalizedStrings
 import com.example.ui.components.AdaptivePageContainer
+import com.example.ui.components.CommonsCategoryImage
 import com.example.ui.components.HonestQuoteBadge
 import com.example.ui.components.QuickEnquiryDialog
 
@@ -201,6 +202,12 @@ fun LaptopCatalogScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CommonsCategoryImage(query = "${laptop.brand} ${laptop.model} laptop computer")
+                        Text(
+                            "Representative laptop image — exact model and configuration may differ.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,

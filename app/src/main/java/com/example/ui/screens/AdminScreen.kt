@@ -110,7 +110,7 @@ fun AdminScreen(
                             }
                         } else {
                             Text(
-                                text = "Configure central phone/WhatsApp/Cloudflare API URL below or sign in to your Cloudflare Worker admin account.",
+                                text = "Admin sign-in is required. Dashboard data and controls remain locked until the server authenticates you.",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -121,6 +121,9 @@ fun AdminScreen(
                 }
             }
 
+            val isAuthenticated = !adminSession.first.isNullOrBlank() && !adminSession.second.isNullOrBlank()
+
+            if (isAuthenticated) {
             item {
                 TabRow(selectedTabIndex = adminTab) {
                     Tab(selected = adminTab == 0, onClick = { adminTab = 0 }, text = { Text("Overview") })
@@ -278,24 +281,45 @@ fun AdminScreen(
                         }
                     }
 
-                    item {
-                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text("Cloudflare Worker Admin Sign-In", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                OutlinedTextField(value = loginUser, onValueChange = { loginUser = it }, label = { Text("Admin Username") }, modifier = Modifier.fillMaxWidth())
-                                OutlinedTextField(
-                                    value = loginPassword,
-                                    onValueChange = { loginPassword = it },
-                                    label = { Text("Admin Password") },
-                                    visualTransformation = PasswordVisualTransformation(),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Button(
-                                    onClick = { onAdminLogin(loginUser, loginPassword) },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text("Authenticate with Server")
-                                }
+                }
+            }
+            } else {
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Admin Login Required", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Enter the Cloudflare Worker API URL and your authorized admin credentials. Public app features remain available without admin access.")
+                            OutlinedTextField(
+                                value = apiBaseUrl,
+                                onValueChange = { apiBaseUrl = it },
+                                label = { Text("Cloudflare Workers API URL (https://...)") },
+                                modifier = Modifier.fillMaxWidth().testTag("admin_api_url_input")
+                            )
+                            OutlinedButton(
+                                onClick = { onSaveSettings(contactConfig.copy(apiBaseUrl = apiBaseUrl)) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Save API URL")
+                            }
+                            OutlinedTextField(
+                                value = loginUser,
+                                onValueChange = { loginUser = it },
+                                label = { Text("Admin Username") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = loginPassword,
+                                onValueChange = { loginPassword = it },
+                                label = { Text("Admin Password") },
+                                visualTransformation = PasswordVisualTransformation(),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                onClick = { onAdminLogin(loginUser.trim(), loginPassword) },
+                                enabled = loginUser.isNotBlank() && loginPassword.isNotBlank() && apiBaseUrl.startsWith("https://"),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Sign In Securely")
                             }
                         }
                     }

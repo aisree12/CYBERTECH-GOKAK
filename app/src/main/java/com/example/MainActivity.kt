@@ -102,6 +102,7 @@ private data class BottomNavTab(
 @Composable
 fun CybertechAppRoot(viewModel: CybertechViewModel) {
     val context = LocalContext.current
+    var showSplash by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -291,7 +292,14 @@ fun CybertechAppRoot(viewModel: CybertechViewModel) {
                                     ContactActions.launchWhatsApp(context, contactConfig, msg, ::showContactNotConfigured)
                                 },
                                 onNavigate = ::navigateTo,
-                                onEnquireProduct = { quickEnquireProduct = it }
+                                onEnquireProduct = { quickEnquireProduct = it },
+                                onShareApp = {
+                                    ContactActions.shareText(
+                                        context,
+                                        "CYBERTECH – GOKAK",
+                                        "Explore CYBERTECH – GOKAK: Computers, laptops, PC building, CCTV, repairs, websites and mobile apps. Visit https://cybertech-gokak.pages.dev"
+                                    )
+                                }
                             )
                         }
 
@@ -589,6 +597,10 @@ fun CybertechAppRoot(viewModel: CybertechViewModel) {
                         ContactActions.launchWhatsApp(context, contactConfig, msg, ::showContactNotConfigured)
                     }
                 )
+            }
+
+            if (showSplash) {
+                CybertechSplashOverlay(onFinished = { showSplash = false })
             }
         }
     }
